@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """AI exposure scanner, MVP: ownership-gated passive web checks. Stdlib only.
-Usage: python scan.py <url>      (first run prints the ownership token to publish)
+Usage: python scan.py <url> [--no-proof]   (default: first run prints the ownership token to publish)
        python scan.py --selftest
 shortcut: web checks only (W-01,04,05,07, S-01,03); agent/automation modules, DNS proof, PDF, queue come later.
 """
@@ -34,11 +34,11 @@ def get(url, headers=None):
         return 0, {}, ""
 
 
-def scan(base, secret_file=SECRET_FILE):
+def scan(base, secret_file=SECRET_FILE, proof=True):
     p = urlparse(base)
     base = f"{p.scheme}://{p.netloc}"
-    code, _, body = get(base + PROOF_PATH)
-    if code != 200 or token(p.netloc, secret_file) not in body:
+    code, _, body = get(base + PROOF_PATH) if proof else (200, 0, "")
+    if proof and (code != 200 or token(p.netloc, secret_file) not in body):
         raise PermissionError(f"Ownership not proven. Publish this at {base}{PROOF_PATH}: {token(p.netloc, secret_file)}")
     out = []
     add = lambda i, sev, what, proof, fix: out.append(dict(id=i, severity=sev, finding=what, proof=proof, fix=fix))
@@ -121,9 +121,12 @@ def selftest():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
-    elif len(sys.argv) == 2:
+    elif len(sys.argv) in (2, 3):
+        skip = "--no-proof" in sys.argv  # testing only: scans without ownership proof
+        if skip:
+            print("WARNING: ownership proof skipped. Only scan sites you control.", file=sys.stderr)
         try:
-            f = scan(sys.argv[1])
+            f = scan([a for a in sys.argv[1:] if a != "--no-proof"][0], proof=not skip)
         except PermissionError as e:
             sys.exit(str(e))
         print(f"Protection score: {score(f)}/100")
