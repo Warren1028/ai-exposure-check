@@ -82,6 +82,8 @@ def scan(base, secret_file=SECRET_FILE, proof=False):
 
 def walk(o, path=""):
     if isinstance(o, dict):
+        if isinstance(o.get("name"), str) and isinstance(o.get("value"), str):  # n8n header/param pair
+            yield f"{path}.{o['name']}", o["value"]
         for k, v in o.items():
             yield from walk(v, f"{path}.{k}")
     elif isinstance(o, list):
@@ -103,7 +105,7 @@ def scan_workflow(data):
         if val.startswith("=") or not val.strip():  # n8n expressions are not literals
             continue
         hit = next((m for pat in SECRETS for m in re.findall(pat, val)), None)
-        if hit or (named.search(path.rsplit(".", 1)[-1]) and len(val) >= 8 and " " not in val.strip()):
+        if hit or (named.search(path.rsplit(".", 1)[-1]) and len(val) >= 8 and re.fullmatch(r"((Bearer|Basic) )?\S+", val.strip())):
             add("N-02", "critical", "Credential saved in plain text in the workflow", f"{path} ...{(hit or val)[-4:]}",
                 "Move it to the tool's credential store and rotate it")
     if nodes and not data.get("settings", {}).get("errorWorkflow") and not any("errortrigger" in str(n.get("type", "")).lower() for n in nodes):
@@ -152,6 +154,8 @@ def selftest():
     wf = scan_workflow(bad)
     assert {"N-01", "N-02", "N-03"} <= {x["id"] for x in wf}, wf
     assert flawed not in json.dumps(wf), "workflow secret leaked in full"
+    pair = scan_workflow({"nodes": [{"name": "C", "type": "x", "parameters": {"p": [{"name": "Authorization", "value": "Bearer abcd1234efgh5678"}]}}]})
+    assert any(x["id"] == "N-02" for x in pair) and "abcd1234efgh5678" not in json.dumps(pair), pair
     good = {"nodes": [{"name": "In", "type": "n8n-nodes-base.webhook", "parameters": {"authentication": "headerAuth"}},
                       {"name": "Call", "type": "n8n-nodes-base.httpRequest", "parameters": {"headerValue": "={{$env.KEY}}"}}],
             "settings": {"errorWorkflow": "abc"}}
