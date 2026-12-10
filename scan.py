@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """AI exposure scanner, MVP: ownership-gated passive web checks. Stdlib only.
-Usage: python scan.py <url> [--no-proof]   (default: first run prints the ownership token to publish)
+Usage: python scan.py <url> [--require-proof]   scan a site you own or may test (proof is optional)
+       python scan.py <workflow.json>           check an n8n export or Make blueprint offline
        python scan.py --selftest
-shortcut: web checks only (W-01,04,05,07, S-01,03); agent/automation modules, DNS proof, PDF, queue come later.
+shortcut: web checks (W-01,04,05,07, S-01,03) and n8n N-01,02,03; Make gets N-02 only; agent checks, DNS proof, PDF, queue come later.
 """
 import hashlib, json, os, re, secrets, sys, time, urllib.error, urllib.request
 from urllib.parse import urljoin, urlparse
@@ -34,7 +35,7 @@ def get(url, headers=None):
         return 0, {}, ""
 
 
-def scan(base, secret_file=SECRET_FILE, proof=True):
+def scan(base, secret_file=SECRET_FILE, proof=False):
     p = urlparse(base)
     base = f"{p.scheme}://{p.netloc}"
     code, _, body = get(base + PROOF_PATH) if proof else (200, 0, "")
@@ -79,6 +80,37 @@ def scan(base, secret_file=SECRET_FILE, proof=True):
     return sorted(out, key=lambda f: -WEIGHT[f["severity"]])
 
 
+def walk(o, path=""):
+    if isinstance(o, dict):
+        for k, v in o.items():
+            yield from walk(v, f"{path}.{k}")
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from walk(v, f"{path}[{i}]")
+    elif isinstance(o, str):
+        yield path, o
+
+
+def scan_workflow(data):
+    out = []
+    add = lambda i, sev, what, proof, fix: out.append(dict(id=i, severity=sev, finding=what, proof=proof, fix=fix))
+    nodes = data.get("nodes", [])  # n8n
+    for n in nodes:
+        if str(n.get("type", "")).lower().endswith("webhook") and str(n.get("parameters", {}).get("authentication", "none")).lower() == "none":
+            add("N-01", "high", "Public webhook with no authentication", f"node '{n.get('name')}'", "Add header auth or a signature check")
+    named = re.compile(r"(api[_-]?key|token|password|secret|authorization)", re.I)
+    for path, val in walk(data):
+        if val.startswith("=") or not val.strip():  # n8n expressions are not literals
+            continue
+        hit = next((m for pat in SECRETS for m in re.findall(pat, val)), None)
+        if hit or (named.search(path.rsplit(".", 1)[-1]) and len(val) >= 8 and " " not in val.strip()):
+            add("N-02", "critical", "Credential saved in plain text in the workflow", f"{path} ...{(hit or val)[-4:]}",
+                "Move it to the tool's credential store and rotate it")
+    if nodes and not data.get("settings", {}).get("errorWorkflow") and not any("errortrigger" in str(n.get("type", "")).lower() for n in nodes):
+        add("N-03", "low", "No alert when the workflow fails", "no errorWorkflow or Error Trigger", "Add an error notification")
+    return sorted(out, key=lambda f: -WEIGHT[f["severity"]])
+
+
 def score(findings):
     return max(0, 100 - sum(WEIGHT[f["severity"]] for f in findings))
 
@@ -106,15 +138,24 @@ def selftest():
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}"
     try:
-        scan(url, sf); raise SystemExit("FAIL: scanned an unverified target")
+        scan(url, sf, proof=True); raise SystemExit("FAIL: scanned an unverified target")
     except PermissionError:
         pass
     state["proof"] = True
-    f = scan(url, sf)
+    f = scan(url, sf, proof=True)
     ids = {x["id"] for x in f}
     assert {"W-01", "W-04", "W-05", "S-01", "S-03"} <= ids, ids
     assert not any(flawed in json.dumps(x) for x in f), "secret leaked in full"
     assert score(f) < 100
+    bad = {"nodes": [{"name": "In", "type": "n8n-nodes-base.webhook", "parameters": {"path": "x"}},
+                     {"name": "Call", "type": "n8n-nodes-base.httpRequest", "parameters": {"headerValue": "Bearer " + flawed}}]}
+    wf = scan_workflow(bad)
+    assert {"N-01", "N-02", "N-03"} <= {x["id"] for x in wf}, wf
+    assert flawed not in json.dumps(wf), "workflow secret leaked in full"
+    good = {"nodes": [{"name": "In", "type": "n8n-nodes-base.webhook", "parameters": {"authentication": "headerAuth"}},
+                      {"name": "Call", "type": "n8n-nodes-base.httpRequest", "parameters": {"headerValue": "={{$env.KEY}}"}}],
+            "settings": {"errorWorkflow": "abc"}}
+    assert scan_workflow(good) == [], scan_workflow(good)
     print("selftest ok:", sorted(ids), "score", score(f))
 
 
@@ -122,11 +163,13 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
     elif len(sys.argv) in (2, 3):
-        skip = "--no-proof" in sys.argv  # testing only: scans without ownership proof
-        if skip:
-            print("WARNING: ownership proof skipped. Only scan sites you control.", file=sys.stderr)
+        target = [a for a in sys.argv[1:] if not a.startswith("--")][0]
         try:
-            f = scan([a for a in sys.argv[1:] if a != "--no-proof"][0], proof=not skip)
+            if target.endswith(".json"):
+                f = scan_workflow(json.load(open(target, encoding="utf-8")))
+            else:
+                print("Only scan sites you own or have permission to test.", file=sys.stderr)
+                f = scan(target, proof="--require-proof" in sys.argv)
         except PermissionError as e:
             sys.exit(str(e))
         print(f"Protection score: {score(f)}/100")

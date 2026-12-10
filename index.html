@@ -39,18 +39,19 @@ a{color:var(--blue)}header a{color:inherit}
 </tbody></table></div></section>
 
 <section id="run"><h2>Run the scanner</h2>
-<p>Download <a href="scan.py">scan.py</a> (Python 3, no dependencies). It only scans a site you prove you control.</p>
-<pre><code>python scan.py https://yoursite.com</code></pre>
-<p>The first run prints a token. Publish it at <code>/.well-known/exposure-scan.txt</code> on your site, then run the command again. The result is a 0 to 100 protection score and findings ranked by severity, each with proof and a fix. Found secrets are shown masked.</p>
+<p>Download <a href="scan.py">scan.py</a> (Python 3, no dependencies). Use it only on sites you own or have written permission to test.</p>
+<pre><code>python scan.py https://yoursite.com
+python scan.py my-workflow.json</code></pre>
+<p>The second command checks an n8n export or Make blueprint offline, with no network calls. Add <code>--require-proof</code> to a site scan to demand an ownership token at <code>/.well-known/exposure-scan.txt</code>. The result is a 0 to 100 protection score and findings ranked by severity, each with proof and a fix. Found secrets are shown masked.</p>
 <p>Browsers cannot safely scan other sites from a web page, so the scanner runs on your machine.</p></section>
 
 <section><h2>What you can submit</h2><div class="t"><table>
 <thead><tr><th>Submission</th><th>Form</th><th>Used for</th><th>Status</th></tr></thead><tbody>
 <tr><td>Website or app</td><td>URL (https://...)</td><td>Front-end, headers, exposed files, robots.txt, sitemap</td><td>Works now</td></tr>
-<tr><td>Ownership proof</td><td>Token in a text file (<code>.txt</code>) on your site; DNS TXT record planned</td><td>Unlocks scanning</td><td>File works now</td></tr>
+<tr><td>Ownership proof</td><td>Token in a text file (<code>.txt</code>) on your site; DNS TXT record planned</td><td>Optional, with <code>--require-proof</code></td><td>File works now</td></tr>
 <tr><td>AI agent or chatbot</td><td>Endpoint URL plus a test key you own, or a pasted system prompt (<code>.txt</code>, <code>.md</code>)</td><td>Prompt injection, prompt leakage, tool permissions</td><td>Planned</td></tr>
-<tr><td>n8n workflow</td><td>Exported workflow <code>.json</code></td><td>Public webhooks, plain-text keys, missing error alerts</td><td>Planned</td></tr>
-<tr><td>Make scenario</td><td>Exported blueprint <code>.json</code></td><td>Same checks as n8n</td><td>Planned</td></tr>
+<tr><td>n8n workflow</td><td>Exported workflow <code>.json</code></td><td>Public webhooks, plain-text keys, missing error alerts</td><td>Works now</td></tr>
+<tr><td>Make scenario</td><td>Exported blueprint <code>.json</code></td><td>Plain-text keys (webhook and error checks planned)</td><td>Partly works</td></tr>
 <tr><td>Zapier or GoHighLevel</td><td>Screenshots (<code>.png</code>, <code>.jpg</code>) or a written description, reviewed by hand</td><td>Connection scopes, data sent to AI tools</td><td>Manual review</td></tr>
 <tr><td>Agency intake form</td><td>Contact name, business, site URL, AI tools used, consent tick</td><td>Free exposure check request</td><td>Via GitHub issue now</td></tr>
 </tbody></table></div><p style="margin-top:12px;color:var(--mut)">Remove API keys and passwords from any file before you send it. Do not submit files you do not own.</p></section>
@@ -64,7 +65,7 @@ a{color:var(--blue)}header a{color:inherit}
 </tbody></table></div><p style="margin-top:12px;color:var(--mut)">Pricing is agreed per project after the free check.</p></section>
 
 <section><h2>Safety rules</h2><ul>
-<li>We only scan systems you prove you control.</li>
+<li>Use the scanner only on systems you own or have written permission to test.</li>
 <li>Checks are passive: nothing is exploited and no private data is downloaded.</li>
 <li>Found secrets are masked and never stored in full.</li>
 <li>We never promise "unhackable" or "compliant". We check a defined set of controls.</li></ul></section>
