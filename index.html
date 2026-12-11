@@ -27,7 +27,7 @@ a{color:var(--blue)}header a{color:inherit}
 <header><div class="w">
 <h1>AI helped you ship fast. We check what it left open.</h1>
 <p>A free, ownership-verified exposure check for AI-built websites, agents and automations. You get a score, the worst problems with proof, and a plain-language fix for each.</p>
-<a class="btn" href="#run">Scan your site</a><a class="btn o" href="https://github.com/arjqq-mkt/ai-exposure-check/issues/new?title=Free+exposure+check&body=Site+or+tool+to+check:">Ask for a free check</a>
+<a class="btn" href="#scan">Scan your site</a><a class="btn o" href="https://github.com/arjqq-mkt/ai-exposure-check/issues/new?title=Free+exposure+check&body=Site+or+tool+to+check:">Ask for a free check</a>
 </div></header>
 <main class="w">
 <section><h2>What it checks</h2><div class="t"><table>
@@ -38,12 +38,18 @@ a{color:var(--blue)}header a{color:inherit}
 <tr><td>AI automation (n8n, Make, Zapier)</td><td>Public webhooks, plain-text keys, over-wide connections</td><td>Manual review (scanner planned)</td></tr>
 </tbody></table></div></section>
 
+<section id="scan"><h2>Scan now</h2>
+<form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="u" type="url" required placeholder="https://yoursite.com" style="flex:1;min-width:220px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx)"><button class="btn" style="border:0;cursor:pointer;margin:0">Scan site</button></form>
+<p style="margin-top:12px">Or check a workflow file (n8n export or Make blueprint, <code>.json</code>, 1 MB max): <input id="w" type="file" accept=".json"></p>
+<p id="msg" style="color:var(--mut)"></p><div id="res"></div>
+<p style="color:var(--mut);font-size:14px">Scan only sites you own or have written permission to test. Remove API keys from workflow files before uploading. A scan can take up to a minute.</p></section>
+
 <section id="run"><h2>Run the scanner</h2>
 <p>Download <a href="scan.py">scan.py</a> (Python 3, no dependencies). Use it only on sites you own or have written permission to test.</p>
 <pre><code>python scan.py https://yoursite.com
 python scan.py my-workflow.json</code></pre>
 <p>The second command checks an n8n export or Make blueprint offline, with no network calls. Add <code>--require-proof</code> to a site scan to demand an ownership token at <code>/.well-known/exposure-scan.txt</code>. The result is a 0 to 100 protection score and findings ranked by severity, each with proof and a fix. Found secrets are shown masked.</p>
-<p>Browsers cannot safely scan other sites from a web page, so the scanner runs on your machine.</p></section>
+<p>This is the same scanner that powers the form above, if you prefer to run it on your machine.</p></section>
 
 <section><h2>What you can submit</h2><div class="t"><table>
 <thead><tr><th>Submission</th><th>Form</th><th>Used for</th><th>Status</th></tr></thead><tbody>
@@ -70,5 +76,23 @@ python scan.py my-workflow.json</code></pre>
 <li>Found secrets are masked and never stored in full.</li>
 <li>We never promise "unhackable" or "compliant". We check a defined set of controls.</li></ul></section>
 </main>
+<script>
+const $=id=>document.getElementById(id);
+async function run(body){
+  $("msg").textContent="Scanning...";$("res").replaceChildren();
+  try{
+    const r=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const d=await r.json();
+    if(!r.ok){$("msg").textContent=d.error||"Scan failed.";return}
+    $("msg").textContent="Protection score: "+d.score+"/100"+(d.findings.length?"":" - no findings");
+    d.findings.forEach((f,i)=>{const p=document.createElement("p");
+      p.textContent=(i+1)+". ["+f.severity.toUpperCase()+"] "+f.id+" "+f.finding+" | proof: "+f.proof+" | fix: "+f.fix;
+      $("res").appendChild(p)});
+  }catch(e){$("msg").textContent="Could not reach the scanner."}
+}
+$("f").onsubmit=e=>{e.preventDefault();run({url:$("u").value})};
+$("w").onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{run({workflow:JSON.parse(await f.text())})}catch(x){$("msg").textContent="That file is not valid JSON."}};
+</script>
 <footer class="w">Early version. Source and scanner: <a href="https://github.com/arjqq-mkt/ai-exposure-check">github.com/arjqq-mkt/ai-exposure-check</a></footer>
 </body></html>

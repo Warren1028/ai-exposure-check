@@ -18,16 +18,32 @@ AI_BOTS = ["gptbot", "ccbot", "claudebot", "google-extended", "perplexitybot"]
 
 
 def token(host, secret_file=SECRET_FILE):
-    if not os.path.exists(secret_file):
-        open(secret_file, "w").write(secrets.token_hex(16))
-    return hashlib.sha256((open(secret_file).read() + host).encode()).hexdigest()[:32]
+    secret = os.environ.get("SCAN_SECRET")  # hosted: serverless disk is not persistent
+    if secret is None:
+        if not os.path.exists(secret_file):
+            open(secret_file, "w").write(secrets.token_hex(16))
+        secret = open(secret_file).read()
+    return hashlib.sha256((secret + host).encode()).hexdigest()[:32]
+
+
+check_url = lambda url: True  # the hosted API swaps this to block redirects to non-public addresses
+
+
+class _Redirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, hdrs, newurl):
+        if not check_url(newurl):
+            raise urllib.error.URLError("redirect to non-public address blocked")
+        return super().redirect_request(req, fp, code, msg, hdrs, newurl)
+
+
+opener = urllib.request.build_opener(_Redirect)
 
 
 def get(url, headers=None):
     time.sleep(0.2)  # polite rate limit
     req = urllib.request.Request(url, headers={"User-Agent": "exposure-scan/0.1", **(headers or {})})
     try:
-        with urllib.request.urlopen(req, timeout=10) as r:
+        with opener.open(req, timeout=10) as r:
             return r.status, dict(r.headers), r.read(500_000).decode("utf-8", "replace")
     except urllib.error.HTTPError as e:
         return e.code, dict(e.headers), ""
