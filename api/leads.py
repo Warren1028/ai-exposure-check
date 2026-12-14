@@ -31,7 +31,7 @@ class handler(BaseHTTPRequestHandler):
         else:
             leads = store.list_leads()
             if leads is None:
-                code, out = 503, {"error": "Storage is not connected, so no leads are saved. Leads are only emailed."}
+                code, out = 503, {"error": "Storage is not connected, so no leads are saved."}
             else:
                 code, out = 200, {"leads": leads}
         print(json.dumps({"kind": "admin", "client": cid, "status": code}), flush=True)
