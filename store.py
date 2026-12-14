@@ -51,21 +51,3 @@ def save_scan(host, score, findings):
             cmd("LTRIM", "hist:" + host, 0, 49)
         except Exception:
             pass
-
-
-def add_lead(email, host, score):
-    if enabled():
-        try:
-            cmd("RPUSH", "leads", json.dumps({"t": int(time.time()), "email": email, "host": host, "score": score}))
-        except Exception:
-            pass
-
-
-def list_leads():
-    """Newest first. None means storage is not connected."""
-    if not enabled():
-        return None
-    try:
-        return [json.loads(x) for x in reversed(cmd("LRANGE", "leads", 0, -1) or [])]
-    except Exception:
-        return None

@@ -48,9 +48,6 @@ input::placeholder{color:var(--mut)}
 .btn.ghost{background:transparent;color:var(--accent)}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0 0;color:var(--tx)}
 .chk input{margin-top:4px;width:16px;height:16px;flex:none}
-details.opt{margin-top:14px;font-size:14px}
-details.opt summary{cursor:pointer;color:var(--accent)}
-details.opt .in{margin-top:12px}
 .or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin:20px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .file{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -142,14 +139,6 @@ footer a{color:var(--mut)}
         <button class="btn" id="go">Scan site</button>
       </div>
       <label class="chk"><input type="checkbox" id="ok"><span>I own this site or have written permission to test it, and I accept the <a href="terms.html">Terms</a>.</span></label>
-      <details class="opt">
-        <summary>Get a follow-up (optional)</summary>
-        <div class="in">
-          <label class="l" for="em">Email</label>
-          <input id="em" type="email" autocomplete="email" placeholder="you@company.com">
-          <label class="chk"><input type="checkbox" id="co"><span>Contact me about fixing these findings. See the <a href="privacy.html">Privacy notice</a>.</span></label>
-        </div>
-      </details>
     </form>
     <div class="or">or</div>
     <div class="file">
@@ -316,8 +305,7 @@ function siteRequest() {
   const v = $("u").value.trim();
   if (!/^https?:\/\/.+\..+/i.test(v)) return fail("Enter a full web address, for example https://yoursite.com");
   if (!$("ok").checked) return fail("Tick the box to confirm you own this site or have permission to test it.");
-  const email = $("em").value.trim();
-  last = { body: { url: v, accept: true, email: email, contact_ok: $("co").checked && !!email }, target: v };
+  last = { body: { url: v, accept: true }, target: v };
   run(last.body, last.target);
 }
 $("f").addEventListener("submit", e => { e.preventDefault(); siteRequest(); });
