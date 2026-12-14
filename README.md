@@ -10,6 +10,7 @@ python scan.py --selftest
 
 Optional Vercel environment variables:
 - `SCAN_SECRET`: private salt for ownership tokens.
+- `BLOB_READ_WRITE_TOKEN`: connect a private Vercel Blob store to save scan history and leads (no shared rate limits).
 - `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` and `KV_REST_API_TOKEN`): shared rate limits, scan history, lead capture.
 - `ADMIN_PASSWORD`: replaces the built-in password for `/admin.html` (leads page).
 - `REQUIRE_PROOF=0`: turn off the ownership check (testing only).
