@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacy notice | AI Exposure Check</title>
+<style>:root{--bg:#f7f7f5;--surface:#fff;--line:#e3e3df;--tx:#1b1f24;--mut:#5b636d;--accent:#1f4fd8;--warn-bg:#fbf3d4;--warn:#6b5400}@media(prefers-color-scheme:dark){:root{--bg:#101215;--surface:#171a1f;--line:#2a2f37;--tx:#e8eaed;--mut:#a0a7b1;--accent:#7a9cff;--warn-bg:#332c0d;--warn:#e6c85a}}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}.bar{border-bottom:1px solid var(--line);background:var(--surface)}.w{max-width:720px;margin:0 auto;padding:0 20px}.bar .w{height:60px;display:flex;align-items:center}.bar a{font-weight:700;color:var(--tx);text-decoration:none}main{padding:40px 0 64px}h1{font-size:32px;letter-spacing:-.02em;margin:0 0 6px}h2{font-size:19px;margin:32px 0 6px}p,li{max-width:66ch}li{margin:6px 0}a{color:var(--accent)}.meta{color:var(--mut);margin:0 0 20px}.draft{background:var(--warn-bg);color:var(--warn);border-radius:8px;padding:12px 14px;font-size:14px;margin:0 0 8px}:focus-visible{outline:2px solid var(--accent);outline-offset:2px}</style></head><body>
+<header class="bar"><div class="w"><a href="index.html">AI Exposure Check</a></div></header>
+<main class="w">
+<h1>Privacy notice</h1>
+<p class="meta">Last updated 15 December 2026</p>
+<p class="draft">Draft. Add a privacy contact email below and have a lawyer review this notice before you sell to businesses. Selling to businesses will also need a data processing agreement, which is not written yet.</p>
+
+<h2>What we process</h2>
+<ul>
+<li><b>Website address.</b> The address you submit, and the requests we make to that site and to its public DNS records to run the checks. DNS lookups go through Google Public DNS (dns.google).</li>
+<li><b>Uploaded files.</b> Workflow files and agent prompts are parsed in memory to produce your report. We never run them, never save them and never write their contents to logs.</li>
+<li><b>Email address.</b> Only if you enter one and tick the contact box.</li>
+</ul>
+
+<h2>What we log and keep</h2>
+<ul>
+<li><b>Request log.</b> For every request: time, type (site, workflow or agent), the site address for site scans, the result code, the number of findings and a short one-way hash of your IP address. No file contents, prompts, secrets or email addresses.</li>
+<li><b>Hosting logs.</b> Our host, Vercel, keeps its own standard request logs, which include IP addresses, under its own policy.</li>
+<li><b>Rate-limit counters.</b> Counts per hashed address, kept for up to one hour.</li>
+<li><b>Scan history.</b> For sites where ownership was proven, when storage is turned on: date, score and number of findings for the last 50 scans, so you can see change over time. No findings text or evidence is kept.</li>
+<li><b>Contact details.</b> If you tick the contact box: your email, the site address and the score. We use them only to get in touch about your scan. We keep them until you ask us to delete them.</li>
+</ul>
+
+<h2>Cookies</h2>
+<p>This site sets no cookies and uses no analytics or advertising trackers.</p>
+
+<h2>Who else handles data</h2>
+<p>Vercel (hosting), Google Public DNS (DNS lookups) and, if storage is turned on, a Redis storage provider (Upstash). We do not sell data.</p>
+
+<h2>Your choices</h2>
+<p>You can ask us to show or delete the data we hold about you, including your email and scan history. Contact: <b>[add a privacy contact email]</b>.</p>
+
+<h2>How uploads are handled</h2>
+<p>You can check this yourself. The handler is open source: <a href="https://github.com/arjqq-mkt/ai-exposure-check/blob/main/api/check.py">api/check.py</a> parses the upload, runs the checks and returns the result. Its log function writes only the fields listed above.</p>
+</main></body></html>

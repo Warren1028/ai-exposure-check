@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI Exposure Check</title>
-<meta name="description" content="Check a website or an n8n/Make workflow for exposed keys, public files and weak settings. Get a score and a fix for each problem.">
+<meta name="description" content="Check a website, an n8n/Make workflow or an AI agent prompt for exposed keys, public files and weak settings. Get a score and a fix for each problem.">
 <style>
 :root{
   --bg:#f7f7f5;--surface:#fff;--line:#e3e3df;--tx:#1b1f24;--mut:#5b636d;--accent:#1f4fd8;--accent-tx:#fff;--tint:#eef2fd;
@@ -24,31 +24,34 @@ body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 var(--font);-we
 a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 
-/* header */
 .bar{border-bottom:1px solid var(--line);background:var(--surface)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
 .brand{font-weight:700;letter-spacing:-.01em;color:var(--tx);text-decoration:none}
 .bar nav{display:flex;gap:22px}
 .bar nav a{color:var(--mut);text-decoration:none;font-size:15px}
 .bar nav a:hover{color:var(--tx)}
-@media(max-width:560px){.bar nav{display:none}}
+@media(max-width:700px){.bar nav{display:none}}
 
-/* hero */
 .hero{padding:64px 0 40px}
 h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:18ch;text-wrap:balance}
-.lede{font-size:18px;color:var(--mut);max-width:56ch;margin:0 0 32px}
+.lede{font-size:18px;color:var(--mut);max-width:58ch;margin:0 0 32px}
 
-/* scan card */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
 label.l{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
 .row{display:flex;gap:10px}
-input[type=url]{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx)}
-input[type=url]::placeholder{color:var(--mut)}
+input[type=url],input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx)}
+.row input{flex:1;min-width:0}
+input::placeholder{color:var(--mut)}
 .btn{font:inherit;font-weight:600;padding:12px 22px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-tx);cursor:pointer;white-space:nowrap}
 .btn:hover{filter:brightness(1.08)}
 .btn[disabled]{opacity:.6;cursor:progress}
 .btn.ghost{background:transparent;color:var(--accent)}
-.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin:18px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0 0;color:var(--tx)}
+.chk input{margin-top:4px;width:16px;height:16px;flex:none}
+details.opt{margin-top:14px;font-size:14px}
+details.opt summary{cursor:pointer;color:var(--accent)}
+details.opt .in{margin-top:12px}
+.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin:20px 0}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .file{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
@@ -58,7 +61,12 @@ input[type=url]::placeholder{color:var(--mut)}
 .note{color:var(--mut);font-size:13px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:560px){.row{flex-direction:column}.btn{width:100%}}
 
-/* results */
+.proof{margin-top:20px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface);padding:18px 20px}
+.proof h3{margin:0 0 6px;font-size:17px}
+.proof ol{margin:10px 0 14px;padding-left:20px}
+.proof li{margin:8px 0}
+.proof code{display:block;margin-top:4px;overflow-wrap:anywhere;user-select:all}
+
 #status{margin:20px 0 0;min-height:1.5em;color:var(--mut)}
 #status.err{color:var(--crit);font-weight:600}
 .bar-load{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:20px}
@@ -84,20 +92,23 @@ dl{margin:0;display:grid;grid-template-columns:64px 1fr;gap:4px 12px;font-size:1
 dt{color:var(--mut)}dd{margin:0;overflow-wrap:anywhere}
 dd.code{font-family:var(--mono);font-size:13px}
 .clean{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:14px 16px;font-weight:600;margin-top:16px}
+.fine{color:var(--mut);font-size:13px;margin:14px 0 0}
 
-/* sections */
 section.s{padding:48px 0 0}
 h2{font-size:24px;letter-spacing:-.01em;margin:0 0 8px}
-.sub{color:var(--mut);margin:0 0 20px;max-width:60ch}
+.sub{color:var(--mut);margin:0 0 20px;max-width:62ch}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:top}
 tbody tr:first-child td{border-top:0}
-td:first-child{font-weight:600;white-space:nowrap}
+td:first-child{font-weight:600}
+td.nw{white-space:nowrap}
 code{font:13px var(--mono);background:var(--tint);padding:1px 6px;border-radius:4px}
 .st{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
 .st.on{background:var(--ok-bg);color:var(--ok)}.st.part{background:var(--med-bg);color:var(--med)}.st.off{background:var(--low-bg);color:var(--low)}
+.sample td ol{margin:0;padding-left:18px}
+.sample small{color:var(--mut)}
 .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
 .steps li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
 .steps li::before{content:counter(s);display:block;font:700 13px var(--mono);color:var(--accent);margin-bottom:10px}
@@ -105,21 +116,23 @@ code{font:13px var(--mono);background:var(--tint);padding:1px 6px;border-radius:
 .steps span{color:var(--mut);font-size:15px}
 @media(max-width:820px){.steps{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.steps{grid-template-columns:1fr}}
-ul.rules{margin:0;padding-left:20px;max-width:64ch}
+ul.rules{margin:0;padding-left:20px;max-width:66ch}
 ul.rules li{margin:8px 0}
 footer{padding:56px 0 40px;color:var(--mut);font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:var(--mut)}
 </style>
 </head>
 <body>
 <header class="bar"><div class="wrap">
   <a class="brand" href="#top">AI Exposure Check</a>
-  <nav aria-label="Sections"><a href="#checks">What it checks</a><a href="#submit">What you can submit</a><a href="#process">How it works</a><a href="#safety">Safety</a></nav>
+  <nav aria-label="Sections"><a href="#checks">What it checks</a><a href="#sample">Sample report</a><a href="#submit">What you can submit</a><a href="#process">How it works</a><a href="#safety">Safety</a></nav>
 </div></header>
 
 <main id="top" class="wrap">
 <div class="hero">
   <h1>Find what your site left exposed</h1>
-  <p class="lede">Scan a website for exposed keys, public files and weak settings, or upload an n8n or Make workflow. You get a score and a fix for every problem.</p>
+  <p class="lede">Scan a website for exposed keys, public files and weak settings. Or upload an n8n or Make workflow, or an AI agent's system prompt. You get a score and a fix for every problem.</p>
 
   <div class="card">
     <form id="f" novalidate>
@@ -128,14 +141,33 @@ footer{padding:56px 0 40px;color:var(--mut);font-size:14px}
         <input id="u" type="url" required placeholder="https://yoursite.com" autocomplete="url" inputmode="url">
         <button class="btn" id="go">Scan site</button>
       </div>
+      <label class="chk"><input type="checkbox" id="ok"><span>I own this site or have written permission to test it, and I accept the <a href="terms.html">Terms</a>.</span></label>
+      <details class="opt">
+        <summary>Get a follow-up (optional)</summary>
+        <div class="in">
+          <label class="l" for="em">Email</label>
+          <input id="em" type="email" autocomplete="email" placeholder="you@company.com">
+          <label class="chk"><input type="checkbox" id="co"><span>Contact me about fixing these findings. See the <a href="privacy.html">Privacy notice</a>.</span></label>
+        </div>
+      </details>
     </form>
     <div class="or">or</div>
     <div class="file">
-      <input id="w" type="file" accept=".json,application/json">
-      <label class="btn ghost" for="w">Upload workflow file</label>
-      <p class="hint" id="fname">n8n export or Make blueprint, .json, up to 1 MB</p>
+      <input id="w" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown">
+      <label class="btn ghost" for="w">Upload a file</label>
+      <p class="hint" id="fname">n8n or Make export (.json) or agent system prompt (.txt, .md), up to 1 MB</p>
     </div>
-    <p class="note">Scan only sites you own or have written permission to test. Remove API keys from workflow files before uploading. A site scan can take up to a minute.</p>
+    <p class="note">Site scans need proof that you control the site. Uploaded files are read in memory and are not saved. Remove API keys from files before uploading.</p>
+  </div>
+
+  <div id="proof" class="proof" hidden>
+    <h3>Prove you control <span id="ph"></span></h3>
+    <p class="hint">Do one of these, then press Verify and scan. DNS changes can take a few minutes to appear.</p>
+    <ol>
+      <li>Publish a text file at <code id="pf"></code>containing exactly this text:<code id="pt"></code></li>
+      <li>Or add a DNS TXT record named <code id="pd"></code>with this value:<code id="pt2"></code></li>
+    </ol>
+    <button class="btn" id="verify" type="button">Verify and scan</button>
   </div>
 
   <div id="load" class="bar-load" hidden><i></i></div>
@@ -149,11 +181,31 @@ footer{padding:56px 0 40px;color:var(--mut);font-size:14px}
   <div class="tw"><table>
     <thead><tr><th>Target</th><th>Problems it finds</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Website or web app</td><td>Secret keys in front-end code, public <code>.env</code>, <code>.git</code> and source maps, missing security headers, open CORS</td><td><span class="st on">Available</span></td></tr>
+      <tr><td>Website or web app</td><td>Secret keys in front-end code, public <code>.env</code>, <code>.git</code> and source maps, missing security headers, open CORS, reachable admin pages, outdated jQuery, lodash and AngularJS</td><td><span class="st on">Available</span></td></tr>
+      <tr><td>HTTPS and email</td><td>Plain HTTP, expired or untrusted certificates, missing SPF, DKIM and DMARC records</td><td><span class="st on">Available</span></td></tr>
+      <tr><td>DNS exposure</td><td>Public dev, staging, test, admin, beta and old hostnames. Common names only, not a full subdomain search.</td><td><span class="st part">Partial</span></td></tr>
       <tr><td>Scraping exposure</td><td>No AI-crawler rules in <code>robots.txt</code>, private-looking pages listed in the sitemap</td><td><span class="st part">Partial</span></td></tr>
       <tr><td>n8n workflow</td><td>Public webhooks, plain-text keys, no failure alert</td><td><span class="st on">Available</span></td></tr>
       <tr><td>Make blueprint</td><td>Plain-text keys. Webhook and failure checks are not built yet.</td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>AI agent or chatbot</td><td>Prompt injection, system prompt leakage, tools with too much access</td><td><span class="st off">Planned</span></td></tr>
+      <tr><td>AI agent prompt</td><td>Secrets in the prompt, no prompt-injection rule, broad powers, no approval step. It reads the prompt text only and does not test a running agent.</td><td><span class="st part">Partial</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="s" id="sample">
+  <h2>Sample report</h2>
+  <p class="sub">Example only, with invented data for <code>shop.example.test</code>. Reference IDs point to NIST CSF 2.0 and the Essential Eight. They are an indicative mapping, not a compliance claim.</p>
+  <div class="card" style="margin-bottom:14px">
+    <div class="summary" style="margin:0"><div class="num">43<small> / 100</small></div><div><div class="verdict">High exposure</div><p class="target">5 findings: 1 critical, 1 high, 2 medium, 1 low</p></div></div>
+  </div>
+  <div class="tw sample"><table>
+    <thead><tr><th>Severity</th><th>Finding and evidence</th><th>Fix steps</th><th>Reference</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip critical">critical</span></td><td>Secret key in front-end code<br><small><code>/assets/app.js ...a91f</code></small></td><td><ol><li>Move the call to your server</li><li>Create a new key and revoke the old one</li></ol></td><td class="nw">NIST CSF PR.AA-01</td></tr>
+      <tr><td><span class="chip high">high</span></td><td><code>/.env</code> is publicly readable<br><small><code>GET /.env returned 200</code></small></td><td><ol><li>Remove it from the public folder</li><li>Change every secret it contained</li></ol></td><td class="nw">NIST CSF PR.DS-01</td></tr>
+      <tr><td><span class="chip medium">medium</span></td><td>Outdated jQuery 3.4.1: known XSS flaw<br><small><code>jquery-3.4.1.min.js</code></small></td><td><ol><li>Upgrade to 3.5.0 or later</li><li>Test forms and pop-ups</li></ol></td><td>NIST CSF ID.RA-01<br>Essential Eight: patch applications</td></tr>
+      <tr><td><span class="chip medium">medium</span></td><td>No DMARC record<br><small><code>no TXT record on _dmarc.example.test</code></small></td><td><ol><li>Publish a DMARC record with p=none</li><li>Read the reports, then move to quarantine</li></ol></td><td class="nw">NIST CSF PR.PS-01</td></tr>
+      <tr><td><span class="chip low">low</span></td><td>No DKIM key at common selectors<br><small><code>checked: default, google, selector1 ...</code></small></td><td><ol><li>Turn on DKIM signing at your mail provider</li></ol></td><td class="nw">NIST CSF PR.PS-01</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -163,10 +215,11 @@ footer{padding:56px 0 40px;color:var(--mut);font-size:14px}
   <div class="tw"><table>
     <thead><tr><th>Submission</th><th>Format</th><th>Status</th></tr></thead>
     <tbody>
-      <tr><td>Website address</td><td>A public <code>https://</code> URL</td><td><span class="st on">Available</span></td></tr>
+      <tr><td>Website address</td><td>A public <code>https://</code> URL. You prove control with a text file on the site or a DNS TXT record.</td><td><span class="st on">Available</span></td></tr>
       <tr><td>n8n workflow</td><td>Exported <code>.json</code></td><td><span class="st on">Available</span></td></tr>
       <tr><td>Make scenario</td><td>Exported blueprint <code>.json</code></td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>AI agent or chatbot</td><td>Endpoint URL and a test key you own, or the system prompt as <code>.txt</code> or <code>.md</code></td><td><span class="st off">Planned</span></td></tr>
+      <tr><td>AI agent system prompt</td><td><code>.txt</code> or <code>.md</code></td><td><span class="st part">Partial</span></td></tr>
+      <tr><td>Live agent endpoint</td><td>Endpoint URL and a test key you own</td><td><span class="st off">Planned</span></td></tr>
       <tr><td>Zapier or GoHighLevel</td><td>Screenshots (<code>.png</code>, <code>.jpg</code>) or a written description, reviewed by hand</td><td><span class="st off">Manual</span></td></tr>
     </tbody>
   </table></div>
@@ -186,23 +239,25 @@ footer{padding:56px 0 40px;color:var(--mut);font-size:14px}
 <section class="s" id="safety">
   <h2>Safety</h2>
   <ul class="rules">
-    <li>Use the scanner only on systems you own or have written permission to test.</li>
+    <li>A site is scanned only after you prove you control it, by a text file on the site or a DNS TXT record.</li>
     <li>Checks are passive. Nothing is exploited and no private data is downloaded.</li>
     <li>Found secrets are masked and never stored in full.</li>
-    <li>Workflow files are checked in memory and are not saved.</li>
+    <li>Uploaded files are parsed as plain JSON or text, never run, and never saved or logged. Our logs hold only the request type, result and finding count.</li>
+    <li>Scans are rate-limited per visitor and logged without content. The <a href="privacy.html">Privacy notice</a> lists exactly what is kept.</li>
     <li>A clean result means these checks found nothing. It does not mean a system is secure.</li>
   </ul>
 </section>
 </main>
-<footer><div class="wrap">AI Exposure Check</div></footer>
+<footer><div class="wrap"><span>AI Exposure Check</span><span><a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a></span></div></footer>
 
 <script>
 const $ = id => document.getElementById(id);
 const verdict = s => s >= 80 ? "Low exposure" : s >= 50 ? "Moderate exposure" : "High exposure";
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let last = null; // the site request, kept so "Verify and scan" can repeat it
 
 function busy(on) {
-  $("load").hidden = !on; $("go").disabled = on; $("w").disabled = on;
+  $("load").hidden = !on; $("go").disabled = on; $("verify").disabled = on; $("w").disabled = on;
   $("go").textContent = on ? "Scanning" : "Scan site";
 }
 function fail(msg) { $("status").className = "err"; $("status").textContent = msg; $("results").hidden = true; }
@@ -217,6 +272,10 @@ function render(d, target) {
   const parts = ["critical", "high", "medium", "low"].filter(k => counts[k]).map(k => counts[k] + " " + k);
   txt.append(el("p", "target", d.findings.length ? d.findings.length + " finding" + (d.findings.length > 1 ? "s" : "") + ": " + parts.join(", ") : "No findings"));
   txt.append(el("p", "target", "Checked: " + target));
+  if (d.previous) {
+    const diff = d.score - d.previous.score;
+    txt.append(el("p", "target", "Last scan: " + d.previous.score + " on " + new Date(d.previous.t * 1000).toLocaleDateString() + " (" + (diff > 0 ? "+" : "") + diff + ")"));
+  }
   sum.append(num, txt); box.append(sum);
   if (!d.findings.length) box.append(el("div", "clean", "These checks found no problems."));
   else {
@@ -226,37 +285,56 @@ function render(d, target) {
       const h = el("h3"); h.append(el("span", "chip " + f.severity, f.severity), document.createTextNode(f.finding), el("span", "rid", f.id));
       const dl = el("dl");
       dl.append(el("dt", null, "Proof"), el("dd", "code", f.proof), el("dt", null, "Fix"), el("dd", null, f.fix));
+      if (f.ref) dl.append(el("dt", null, "Ref"), el("dd", null, f.ref));
       li.append(h, dl); ol.append(li);
     });
     box.append(ol);
   }
+  box.append(el("p", "fine", "Reference IDs are an indicative mapping to NIST CSF 2.0 and the Essential Eight, not a compliance claim."));
   box.hidden = false; box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function run(body, target) {
-  $("status").className = ""; $("status").textContent = "Scanning " + target + "..."; $("results").hidden = true; busy(true);
+  $("status").className = ""; $("status").textContent = "Scanning " + target + "..."; $("results").hidden = true; $("proof").hidden = true; busy(true);
   try {
     const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json();
+    if (r.status === 403 && d.proof) {
+      $("ph").textContent = target; $("pf").textContent = d.proof.file_url; $("pt").textContent = d.proof.token;
+      $("pd").textContent = d.proof.dns_name; $("pt2").textContent = d.proof.token;
+      $("proof").hidden = false; $("status").textContent = "Ownership is not proven yet.";
+      $("proof").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
     if (!r.ok) return fail(d.error || "The scan failed. Try again.");
     $("status").textContent = ""; render(d, target);
   } catch (e) { fail("Could not reach the scanner. Check your connection and try again."); }
   finally { busy(false); }
 }
 
-$("f").addEventListener("submit", e => {
-  e.preventDefault();
+function siteRequest() {
   const v = $("u").value.trim();
   if (!/^https?:\/\/.+\..+/i.test(v)) return fail("Enter a full web address, for example https://yoursite.com");
-  run({ url: v }, v);
-});
+  if (!$("ok").checked) return fail("Tick the box to confirm you own this site or have permission to test it.");
+  const email = $("em").value.trim();
+  last = { body: { url: v, accept: true, email: email, contact_ok: $("co").checked && !!email }, target: v };
+  run(last.body, last.target);
+}
+$("f").addEventListener("submit", e => { e.preventDefault(); siteRequest(); });
+$("verify").addEventListener("click", () => last ? run(last.body, last.target) : siteRequest());
+
 $("w").addEventListener("change", async e => {
   const f = e.target.files[0]; if (!f) return;
   $("fname").textContent = f.name;
-  if (f.size > 1000000) return fail("That file is over 1 MB.");
-  let j; try { j = JSON.parse(await f.text()); } catch { return fail("That file is not valid JSON."); }
-  run({ workflow: j }, f.name);
   e.target.value = "";
+  if (f.size > 1000000) return fail("That file is over 1 MB.");
+  const name = f.name.toLowerCase();
+  if (name.endsWith(".json")) {
+    let j; try { j = JSON.parse(await f.text()); } catch { return fail("That file is not valid JSON."); }
+    run({ workflow: j }, f.name);
+  } else if (name.endsWith(".txt") || name.endsWith(".md")) {
+    run({ agent_prompt: await f.text() }, f.name);
+  } else fail("Upload a .json, .txt or .md file.");
 });
 </script>
 </body>
