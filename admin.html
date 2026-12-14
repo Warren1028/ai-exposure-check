@@ -87,8 +87,9 @@ td.e{font-weight:600}
 
 <main class="w" id="app" hidden>
   <div id="nostore" class="note" hidden>
-    <h2>Storage is not connected</h2>
-    <p>You are signed in, but no database is connected, so no leads are being saved.</p>
+    <h2 id="nh">Storage is not connected</h2>
+    <p id="why">You are signed in, but no database is connected, so no leads are being saved.</p>
+    <p id="vars" hidden></p>
     <ol><li>Open your project on Vercel and go to Storage.</li><li>Create a Blob store with Private access, and tick the read-write token option when you connect it.</li><li>Redeploy, then press Refresh.</li></ol>
     <button class="btn" id="re2">Refresh</button>
   </div>
@@ -129,7 +130,14 @@ async function load() {
     const d = await r.json();
     if (r.status === 401 || r.status === 429) return signedOut(d.error);
     $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
-    if (r.status === 503) { $("nostore").hidden = false; $("data").hidden = true; return; }
+    if (r.status === 503 || r.status === 502) {
+      $("nostore").hidden = false; $("data").hidden = true;
+      $("nh").textContent = r.status === 502 ? "Storage could not be read" : "Storage is not connected";
+      $("why").textContent = r.status === 502 ? d.error : "You are signed in, but no database is connected, so no leads are being saved.";
+      const v = (d.storage && d.storage.vars) || [];
+      $("vars").hidden = false; $("vars").textContent = "Storage settings this site can see: " + (v.length ? v.join(", ") : "none");
+      return;
+    }
     if (!r.ok) return signedOut(d.error || "Could not load leads.");
     leads = d.leads; $("nostore").hidden = true; $("data").hidden = false; draw();
   } catch { signedOut("Could not reach the server."); }

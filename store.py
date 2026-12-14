@@ -116,12 +116,15 @@ def add_lead(email, host, score):
 
 
 def list_leads():
-    """Newest first. None means storage is not connected or could not be read."""
-    try:
-        if redis_on():
-            return [json.loads(x) for x in reversed(cmd("LRANGE", "leads", 0, -1) or [])]
-        if blob_on():
-            return list(reversed(_blob_get("leads.json") or []))
-    except Exception:
-        pass
+    """Newest first. None means no storage is connected. Raises if storage is connected but cannot be read."""
+    if redis_on():
+        return [json.loads(x) for x in reversed(cmd("LRANGE", "leads", 0, -1) or [])]
+    if blob_on():
+        return list(reversed(_blob_get("leads.json") or []))
     return None
+
+
+def diagnose():
+    """Which storage settings this server can see. Variable names only, never values."""
+    return {"redis": redis_on(), "blob": blob_on(),
+            "vars": sorted(k for k in os.environ if k.startswith(("BLOB_", "KV_", "UPSTASH_")))}

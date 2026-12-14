@@ -29,11 +29,14 @@ class handler(BaseHTTPRequestHandler):
         elif not auth.startswith("Bearer ") or not password_ok(auth[7:]):
             code, out = 401, {"error": "Wrong password."}
         else:
-            leads = store.list_leads()
-            if leads is None:
-                code, out = 503, {"error": "Storage is not connected, so no leads are saved."}
-            else:
-                code, out = 200, {"leads": leads}
+            try:
+                leads = store.list_leads()
+                if leads is None:
+                    code, out = 503, {"error": "Storage is not connected, so no leads are saved.", "storage": store.diagnose()}
+                else:
+                    code, out = 200, {"leads": leads}
+            except Exception as e:  # storage is connected but unreadable: say why, without secrets
+                code, out = 502, {"error": "Storage error: " + type(e).__name__ + " " + str(e)[:120], "storage": store.diagnose()}
         print(json.dumps({"kind": "admin", "client": cid, "status": code}), flush=True)
         data = json.dumps(out).encode()
         self.send_response(code)
