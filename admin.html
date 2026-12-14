@@ -2,70 +2,173 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Leads | AI Exposure Check</title>
 <style>
-:root{--bg:#f7f7f5;--surface:#fff;--line:#e3e3df;--tx:#1b1f24;--mut:#5b636d;--accent:#1f4fd8;--accent-tx:#fff;--crit:#b42318}
-@media(prefers-color-scheme:dark){:root{--bg:#101215;--surface:#171a1f;--line:#2a2f37;--tx:#e8eaed;--mut:#a0a7b1;--accent:#7a9cff;--accent-tx:#0b1020;--crit:#ff8a7e}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-.w{max-width:880px;margin:0 auto;padding:0 20px}.bar{border-bottom:1px solid var(--line);background:var(--surface)}.bar .w{height:60px;display:flex;align-items:center;justify-content:space-between}
-.bar b{letter-spacing:-.01em}main{padding:40px 0 64px}h1{font-size:28px;margin:0 0 16px;letter-spacing:-.02em}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;max-width:420px}
-label{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
-input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);margin-bottom:14px}
-.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-tx);cursor:pointer}
-.btn.ghost{background:transparent;color:var(--accent)}.btn[disabled]{opacity:.6}
-#msg{min-height:1.5em;margin:12px 0 0;color:var(--mut)}#msg.err{color:var(--crit);font-weight:600}
-.tools{display:flex;gap:10px;align-items:center;margin:0 0 14px;flex-wrap:wrap}.tools span{color:var(--mut);margin-right:auto}
+:root{--bg:#f7f7f5;--surface:#fff;--line:#e3e3df;--tx:#1b1f24;--mut:#5b636d;--accent:#1f4fd8;--accent-tx:#fff;--tint:#eef2fd;
+  --crit:#b42318;--crit-bg:#fdecea;--med:#8a6d00;--med-bg:#fbf3d4;--ok:#17663f;--ok-bg:#e3f4ea}
+@media(prefers-color-scheme:dark){:root{--bg:#101215;--surface:#171a1f;--line:#2a2f37;--tx:#e8eaed;--mut:#a0a7b1;--accent:#7a9cff;--accent-tx:#0b1020;--tint:#1a2133;
+  --crit:#ff8a7e;--crit-bg:#3a1a18;--med:#e6c85a;--med-bg:#332c0d;--ok:#6fd1a0;--ok-bg:#12301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:960px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--surface)}
+header .w{height:60px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:700;letter-spacing:-.01em}
+.tag{font-size:12px;font-weight:700;color:var(--accent);background:var(--tint);border-radius:999px;padding:2px 10px}
+header .sp{flex:1}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.btn{font:inherit;font-weight:600;font-size:14px;padding:9px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-tx);cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}.btn[disabled]{opacity:.6;cursor:progress}
+.btn.ghost{background:transparent;color:var(--tx);border-color:var(--line)}.btn.ghost:hover{border-color:var(--mut);filter:none}
+.btn.sm{padding:4px 10px;font-size:13px}
+[hidden]{display:none!important}
+
+/* sign in */
+#login{min-height:calc(100vh - 61px);display:grid;place-items:center;padding:24px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px;width:100%;max-width:400px}
+.card h1{font-size:24px;letter-spacing:-.02em;margin:0 0 4px}
+.card p{margin:0 0 20px;color:var(--mut);font-size:15px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field{position:relative;margin-bottom:16px}
+input[type=password],input[type=text],input[type=search]{width:100%;font:inherit;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx)}
+.field input{padding-right:64px}
+.field button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 8px}
+.card .btn{width:100%;padding:11px}
+#err{min-height:1.4em;margin:12px 0 0;color:var(--crit);font-size:14px;font-weight:600}
+
+/* dashboard */
+main{padding:32px 0 64px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.stat b{display:block;font-size:28px;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:14px}
+.tools{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.tools input{flex:1;min-width:200px}
 .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:13px;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:12px 16px;border-top:1px solid var(--line);overflow-wrap:anywhere}tbody tr:first-child td{border-top:0}td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:600;color:var(--mut);padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
+tbody tr:first-child td{border-top:0}
+tbody tr:hover td{background:var(--bg)}
+td.d{white-space:nowrap;color:var(--mut);font-size:14px}
+td.e{font-weight:600}
+.score{display:inline-block;min-width:44px;text-align:center;font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;font-variant-numeric:tabular-nums}
+.score.hi{background:var(--crit-bg);color:var(--crit)}.score.mid{background:var(--med-bg);color:var(--med)}.score.lo{background:var(--ok-bg);color:var(--ok)}
+.foot{color:var(--mut);font-size:14px;margin:12px 2px 0}
+.empty{text-align:center;padding:48px 20px;color:var(--mut)}
+.empty b{display:block;color:var(--tx);font-size:18px;margin-bottom:6px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--med);border-radius:10px;padding:20px 22px;max-width:640px}
+.note h2{margin:0 0 6px;font-size:18px}.note p{margin:0 0 10px;color:var(--mut)}.note ol{margin:0 0 14px;padding-left:20px}
+@media(max-width:640px){
+  .stats{grid-template-columns:1fr}.tag{display:none}
+  .tw{border:0;background:none;overflow:visible}
+  table,tbody{display:block}thead{display:none}
+  tbody tr{display:grid;grid-template-columns:1fr auto;gap:2px 12px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  tbody tr td{padding:0;border:0;background:none!important}
+  tbody tr td.e{grid-column:1;grid-row:1}
+  tbody tr td:nth-child(5){grid-column:2;grid-row:1/3;align-self:center}
+  tbody tr td:nth-child(3){grid-column:1;grid-row:2;color:var(--mut);font-size:14px}
+  tbody tr td:nth-child(1){grid-column:1;grid-row:3;padding-top:6px}
+  tbody tr td:nth-child(4){grid-column:2;grid-row:3;justify-self:end;padding-top:6px}
+  .empty{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+}
 </style></head><body>
-<header class="bar"><div class="w"><b>AI Exposure Check: leads</b><a href="index.html" style="color:var(--mut);font-size:14px">Back to site</a></div></header>
-<main class="w">
-  <div id="login" class="card">
-    <h1>Sign in</h1>
-    <form id="f"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required><button class="btn" id="go">View leads</button></form>
+<header><div class="w">
+  <span class="brand">AI Exposure Check</span><span class="tag">Leads</span><span class="sp"></span>
+  <button class="btn ghost" id="out" hidden>Sign out</button>
+</div></header>
+
+<section id="login"><form class="card" id="f" autocomplete="off">
+  <h1>Leads</h1>
+  <p>Enter the admin password to view saved leads.</p>
+  <label for="pw">Password</label>
+  <div class="field"><input id="pw" type="password" required autocomplete="current-password"><button type="button" id="eye" aria-label="Show password">Show</button></div>
+  <button class="btn" id="go">View leads</button>
+  <p id="err" role="alert"></p>
+</form></section>
+
+<main class="w" id="app" hidden>
+  <div id="nostore" class="note" hidden>
+    <h2>Storage is not connected</h2>
+    <p>You are signed in, but no database is connected, so no leads are being saved.</p>
+    <ol><li>Open your project on Vercel and go to Storage.</li><li>Create an Upstash Redis database and connect it to this project.</li><li>Redeploy, then press Refresh.</li></ol>
+    <button class="btn" id="re2">Refresh</button>
   </div>
-  <p id="msg" role="status" aria-live="polite"></p>
-  <div id="list" hidden>
-    <h1>Leads</h1>
-    <div class="tools"><span id="count"></span><button class="btn ghost" id="refresh">Refresh</button><button class="btn ghost" id="csv">Download CSV</button><button class="btn ghost" id="out">Sign out</button></div>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Email</th><th>Site</th><th>Score</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <div id="data" hidden>
+    <div class="stats">
+      <div class="stat"><b id="s1">0</b><span>Total leads</span></div>
+      <div class="stat"><b id="s2">0</b><span>In the last 7 days</span></div>
+      <div class="stat"><b id="s3">-</b><span>Average score</span></div>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search email or site" aria-label="Search leads">
+      <button class="btn ghost" id="re">Refresh</button>
+      <button class="btn" id="csv">Export CSV</button>
+    </div>
+    <div class="tw"><table>
+      <thead><tr><th>Received</th><th>Email</th><th>Site</th><th>Score</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><div class="empty" id="empty" hidden><b>No leads yet</b>Leads appear here when a visitor ticks the contact box after a scan.</div></div>
+    <p class="foot" id="foot"></p>
   </div>
 </main>
+
 <script>
 const $ = id => document.getElementById(id);
 let password = "", leads = [];
-const say = (t, err) => { $("msg").textContent = t; $("msg").className = err ? "err" : ""; };
+const when = t => new Date(t * 1000);
+const fmt = t => when(t).toLocaleString(undefined, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const cls = s => s >= 80 ? "lo" : s >= 50 ? "mid" : "hi";
+
+function signedOut(msg) {
+  password = ""; leads = []; $("app").hidden = true; $("out").hidden = true; $("login").hidden = false;
+  $("err").textContent = msg || ""; $("pw").focus();
+}
 async function load() {
-  say("Loading..."); $("go").disabled = true;
+  $("go").disabled = true; $("go").textContent = "Checking"; $("err").textContent = "";
   try {
     const r = await fetch("/api/leads", { headers: { Authorization: "Bearer " + password } });
     const d = await r.json();
-    if (!r.ok) { password = ""; $("list").hidden = true; $("login").hidden = false; return say(d.error || "Could not load leads.", true); }
-    leads = d.leads; say(""); show();
-  } catch { say("Could not reach the server.", true); }
-  finally { $("go").disabled = false; }
+    if (r.status === 401 || r.status === 429) return signedOut(d.error);
+    $("login").hidden = true; $("app").hidden = false; $("out").hidden = false;
+    if (r.status === 503) { $("nostore").hidden = false; $("data").hidden = true; return; }
+    if (!r.ok) return signedOut(d.error || "Could not load leads.");
+    leads = d.leads; $("nostore").hidden = true; $("data").hidden = false; draw();
+  } catch { signedOut("Could not reach the server."); }
+  finally { $("go").disabled = false; $("go").textContent = "View leads"; }
 }
-function show() {
-  $("login").hidden = true; $("list").hidden = false;
-  $("count").textContent = leads.length + (leads.length === 1 ? " lead" : " leads");
-  $("rows").replaceChildren(...leads.map(l => {
+function draw() {
+  const q = $("q").value.trim().toLowerCase();
+  const shown = leads.filter(l => !q || l.email.toLowerCase().includes(q) || l.host.toLowerCase().includes(q));
+  const week = Date.now() / 1000 - 7 * 86400;
+  $("s1").textContent = leads.length;
+  $("s2").textContent = leads.filter(l => l.t >= week).length;
+  $("s3").textContent = leads.length ? Math.round(leads.reduce((a, l) => a + l.score, 0) / leads.length) : "-";
+  $("rows").replaceChildren(...shown.map(l => {
     const tr = document.createElement("tr");
-    [[new Date(l.t * 1000).toLocaleString(), "n"], [l.email], [l.host], [l.score + " / 100", "n"]].forEach(([v, c]) => {
-      const td = document.createElement("td"); if (c) td.className = c; td.textContent = v; tr.append(td);
-    });
+    const cell = (text, c) => { const td = document.createElement("td"); if (c) td.className = c; td.textContent = text; tr.append(td); return td; };
+    cell(fmt(l.t), "d").title = when(l.t).toISOString();
+    cell(l.email, "e"); cell(l.host);
+    const sc = cell(""); const chip = document.createElement("span"); chip.className = "score " + cls(l.score); chip.textContent = l.score; sc.append(chip);
+    const act = cell(""); const b = document.createElement("button"); b.className = "btn ghost sm"; b.textContent = "Copy";
+    b.onclick = async () => { try { await navigator.clipboard.writeText(l.email); b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1400); } catch { b.textContent = "Failed"; } };
+    act.append(b);
     return tr;
   }));
-  if (!leads.length) { const td = document.createElement("td"); td.colSpan = 4; td.textContent = "No leads yet."; const tr = document.createElement("tr"); tr.append(td); $("rows").replaceChildren(tr); }
+  $("empty").hidden = shown.length > 0;
+  $("empty").firstChild.textContent = leads.length ? "No matches" : "No leads yet";
+  $("foot").textContent = leads.length ? "Showing " + shown.length + " of " + leads.length : "";
 }
-const cell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; }; // stops spreadsheet formula injection
+// A spreadsheet can run a cell that starts with = + - or @, so those cells are prefixed with an apostrophe.
+const csvCell = v => { v = String(v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+
 $("f").addEventListener("submit", e => { e.preventDefault(); password = $("pw").value; $("pw").value = ""; load(); });
-$("refresh").addEventListener("click", load);
-$("out").addEventListener("click", () => { password = ""; leads = []; $("list").hidden = true; $("login").hidden = false; say(""); });
+$("eye").addEventListener("click", () => { const s = $("pw").type === "password"; $("pw").type = s ? "text" : "password"; $("eye").textContent = s ? "Hide" : "Show"; $("eye").setAttribute("aria-label", s ? "Hide password" : "Show password"); });
+$("re").addEventListener("click", load); $("re2").addEventListener("click", load);
+$("q").addEventListener("input", draw);
+$("out").addEventListener("click", () => signedOut(""));
 $("csv").addEventListener("click", () => {
-  const rows = [["date", "email", "site", "score"], ...leads.map(l => [new Date(l.t * 1000).toISOString(), l.email, l.host, l.score])];
+  const rows = [["received", "email", "site", "score"], ...leads.map(l => [when(l.t).toISOString(), l.email, l.host, l.score])];
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+  a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(csvCell).join(",")).join("\r\n")], { type: "text/csv" }));
   a.download = "leads.csv"; a.click(); URL.revokeObjectURL(a.href);
 });
 </script></body></html>
