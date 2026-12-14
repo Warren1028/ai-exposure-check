@@ -59,3 +59,13 @@ def add_lead(email, host, score):
             cmd("RPUSH", "leads", json.dumps({"t": int(time.time()), "email": email, "host": host, "score": score}))
         except Exception:
             pass
+
+
+def list_leads():
+    """Newest first. None means storage is not connected."""
+    if not enabled():
+        return None
+    try:
+        return [json.loads(x) for x in reversed(cmd("LRANGE", "leads", 0, -1) or [])]
+    except Exception:
+        return None
