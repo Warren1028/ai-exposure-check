@@ -1,1 +1,1 @@
-{"functions":{"api/check.py":{"maxDuration":60}},"rewrites":[{"source":"/.well-known/exposure-scan.txt","destination":"/exposure-scan.txt"}]}
+{"functions":{"api/check.py":{"maxDuration":60}}}
