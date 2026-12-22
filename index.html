@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Exposure Check</title>
-<meta name="description" content="Check a website, an n8n/Make workflow or an AI agent prompt for exposed keys, public files and weak settings. Get a score and a fix for each problem.">
+<title>Athena Shield</title>
+<meta name="description" content="Athena Shield checks websites, files, HTML and CSS, automations and AI agent prompts. Get a score and a fix for each problem.">
 <style>
 :root{
   --bg:#f7f7f5;--surface:#fff;--line:#e3e3df;--tx:#1b1f24;--mut:#5b636d;--accent:#1f4fd8;--accent-tx:#fff;--tint:#eef2fd;
@@ -39,6 +39,7 @@ h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-.02em;margin:
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px}
 label.l{display:block;font-weight:600;font-size:14px;margin-bottom:8px}
 .row{display:flex;gap:10px}
+textarea{width:100%;min-height:150px;font:13px/1.5 var(--mono);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx);resize:vertical}
 input[type=url],input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--tx)}
 .row input{flex:1;min-width:0}
 input::placeholder{color:var(--mut)}
@@ -51,8 +52,15 @@ input::placeholder{color:var(--mut)}
 details.opt{margin-top:14px;font-size:14px}
 details.opt summary{cursor:pointer;color:var(--accent)}
 details.opt .in{margin-top:12px}
-.or{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:14px;margin:20px 0}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:inherit;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mut);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-tx)}
+.samples{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:18px;font-size:14px;color:var(--mut)}
+.samples button{font:13px var(--mono);padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--tx);cursor:pointer}
+.samples button:hover{border-color:var(--accent)}
+.samples a{font-size:13px}
+.drop{border:1.5px dashed var(--line);border-radius:10px;padding:18px}
+.drop.over{border-color:var(--accent);background:var(--tint)}
 .file{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 .file label.btn{display:inline-block}
@@ -60,12 +68,6 @@ details.opt .in{margin-top:12px}
 .hint{color:var(--mut);font-size:14px;margin:0}
 .note{color:var(--mut);font-size:13px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line)}
 @media(max-width:560px){.row{flex-direction:column}.btn{width:100%}}
-
-.proof{margin-top:20px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;background:var(--surface);padding:18px 20px}
-.proof h3{margin:0 0 6px;font-size:17px}
-.proof ol{margin:10px 0 14px;padding-left:20px}
-.proof li{margin:8px 0}
-.proof code{display:block;margin-top:4px;overflow-wrap:anywhere;user-select:all}
 
 #status{margin:20px 0 0;min-height:1.5em;color:var(--mut)}
 #status.err{color:var(--crit);font-weight:600}
@@ -125,16 +127,23 @@ footer a{color:var(--mut)}
 </head>
 <body>
 <header class="bar"><div class="wrap">
-  <a class="brand" href="#top">AI Exposure Check</a>
-  <nav aria-label="Sections"><a href="#checks">What it checks</a><a href="#sample">Sample report</a><a href="#submit">What you can submit</a><a href="#process">How it works</a><a href="#safety">Safety</a></nav>
+  <a class="brand" href="#top">Athena Shield</a>
+  <nav aria-label="Sections"><a href="#checks">What it checks</a><a href="#process">How it works</a><a href="#safety">Safety</a></nav>
 </div></header>
 
 <main id="top" class="wrap">
 <div class="hero">
-  <h1>Find what your site left exposed</h1>
-  <p class="lede">Scan a website for exposed keys, public files and weak settings. Or upload an n8n or Make workflow, or an AI agent's system prompt. You get a score and a fix for every problem.</p>
+  <h1>Shield your site, files and automations</h1>
+  <p class="lede">Scan a website, check a file for threats, test HTML and CSS, or review an automation. You get a score and a fix for every problem.</p>
 
-  <div class="card">
+  <div class="tabs" role="tablist" aria-label="Choose a check">
+    <button type="button" role="tab" aria-selected="true" data-tab="site">Website scan</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="file">File virus check</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="code">HTML &amp; CSS check</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="flow">Automations &amp; AI agents</button>
+  </div>
+
+  <div class="card" data-panel="site" role="tabpanel">
     <form id="f" novalidate>
       <label class="l" for="u">Website address</label>
       <div class="row">
@@ -151,23 +160,37 @@ footer a{color:var(--mut)}
         </div>
       </details>
     </form>
-    <div class="or">or</div>
-    <div class="file">
-      <input id="w" type="file" accept=".json,.txt,.md,application/json,text/plain,text/markdown">
-      <label class="btn ghost" for="w">Upload a file</label>
-      <p class="hint" id="fname">n8n or Make export (.json) or agent system prompt (.txt, .md), up to 1 MB</p>
-    </div>
-    <p class="note">Site scans need proof that you control the site. Uploaded files are read in memory and are not saved. Remove API keys from files before uploading.</p>
   </div>
 
-  <div id="proof" class="proof" hidden>
-    <h3>Prove you control <span id="ph"></span></h3>
-    <p class="hint">Do one of these, then press Verify and scan. DNS changes can take a few minutes to appear.</p>
-    <ol>
-      <li>Publish a text file at <code id="pf"></code>containing exactly this text:<code id="pt"></code></li>
-      <li>Or add a DNS TXT record named <code id="pd"></code>with this value:<code id="pt2"></code></li>
-    </ol>
-    <button class="btn" id="verify" type="button">Verify and scan</button>
+  <div class="card" data-panel="file" role="tabpanel" hidden>
+    <div class="file drop" data-drop="file">
+      <input id="vf" type="file" data-kind="file">
+      <label class="btn" for="vf">Choose a file</label>
+      <p class="hint">Any file type, up to 2 MB. You can also drop it here.</p>
+    </div>
+    <div class="samples" data-samples="file">Try a sample:</div>
+    <p class="note">Pattern and file-structure checks for common threats. It does not replace antivirus software. Files are read in memory and not saved.</p>
+  </div>
+
+  <div class="card" data-panel="code" role="tabpanel" hidden>
+    <label class="l" for="src">Paste HTML or CSS</label>
+    <textarea id="src" spellcheck="false" placeholder="<!doctype html>"></textarea>
+    <div class="file drop" data-drop="code" style="margin-top:12px">
+      <button class="btn" type="button" id="lint">Check code</button>
+      <input id="cf" type="file" data-kind="code" accept=".html,.htm,.css">
+      <label class="btn ghost" for="cf">Upload .html or .css</label>
+    </div>
+    <div class="samples" data-samples="code">Try a sample:</div>
+  </div>
+
+  <div class="card" data-panel="flow" role="tabpanel" hidden>
+    <div class="file drop" data-drop="flow">
+      <input id="w" type="file" data-kind="flow" accept=".json,.txt,.md">
+      <label class="btn" for="w">Upload a file</label>
+      <p class="hint">n8n or Make export (.json) or agent system prompt (.txt, .md), up to 1 MB</p>
+    </div>
+    <div class="samples" data-samples="flow">Try a sample:</div>
+    <p class="note">Uploaded files are read in memory and are not saved. Remove real API keys first.</p>
   </div>
 
   <div id="load" class="bar-load" hidden><i></i></div>
@@ -177,50 +200,15 @@ footer a{color:var(--mut)}
 
 <section class="s" id="checks">
   <h2>What it checks</h2>
-  <p class="sub">Passive checks only. Nothing is exploited and no private data is downloaded.</p>
+  <p class="sub">Nothing is exploited and no uploaded file is ever run.</p>
   <div class="tw"><table>
-    <thead><tr><th>Target</th><th>Problems it finds</th><th>Status</th></tr></thead>
+    <thead><tr><th>Target</th><th>Problems it finds</th></tr></thead>
     <tbody>
-      <tr><td>Website or web app</td><td>Secret keys in front-end code, public <code>.env</code>, <code>.git</code> and source maps, missing security headers, open CORS, reachable admin pages, outdated jQuery, lodash and AngularJS</td><td><span class="st on">Available</span></td></tr>
-      <tr><td>HTTPS and email</td><td>Plain HTTP, expired or untrusted certificates, missing SPF, DKIM and DMARC records</td><td><span class="st on">Available</span></td></tr>
-      <tr><td>DNS exposure</td><td>Public dev, staging, test, admin, beta and old hostnames. Common names only, not a full subdomain search.</td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>Scraping exposure</td><td>No AI-crawler rules in <code>robots.txt</code>, private-looking pages listed in the sitemap</td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>n8n workflow</td><td>Public webhooks, plain-text keys, no failure alert</td><td><span class="st on">Available</span></td></tr>
-      <tr><td>Make blueprint</td><td>Plain-text keys. Webhook and failure checks are not built yet.</td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>AI agent prompt</td><td>Secrets in the prompt, no prompt-injection rule, broad powers, no approval step. It reads the prompt text only and does not test a running agent.</td><td><span class="st part">Partial</span></td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<section class="s" id="sample">
-  <h2>Sample report</h2>
-  <p class="sub">Example only, with invented data for <code>shop.example.test</code>. Reference IDs point to NIST CSF 2.0 and the Essential Eight. They are an indicative mapping, not a compliance claim.</p>
-  <div class="card" style="margin-bottom:14px">
-    <div class="summary" style="margin:0"><div class="num">43<small> / 100</small></div><div><div class="verdict">High exposure</div><p class="target">5 findings: 1 critical, 1 high, 2 medium, 1 low</p></div></div>
-  </div>
-  <div class="tw sample"><table>
-    <thead><tr><th>Severity</th><th>Finding and evidence</th><th>Fix steps</th><th>Reference</th></tr></thead>
-    <tbody>
-      <tr><td><span class="chip critical">critical</span></td><td>Secret key in front-end code<br><small><code>/assets/app.js ...a91f</code></small></td><td><ol><li>Move the call to your server</li><li>Create a new key and revoke the old one</li></ol></td><td class="nw">NIST CSF PR.AA-01</td></tr>
-      <tr><td><span class="chip high">high</span></td><td><code>/.env</code> is publicly readable<br><small><code>GET /.env returned 200</code></small></td><td><ol><li>Remove it from the public folder</li><li>Change every secret it contained</li></ol></td><td class="nw">NIST CSF PR.DS-01</td></tr>
-      <tr><td><span class="chip medium">medium</span></td><td>Outdated jQuery 3.4.1: known XSS flaw<br><small><code>jquery-3.4.1.min.js</code></small></td><td><ol><li>Upgrade to 3.5.0 or later</li><li>Test forms and pop-ups</li></ol></td><td>NIST CSF ID.RA-01<br>Essential Eight: patch applications</td></tr>
-      <tr><td><span class="chip medium">medium</span></td><td>No DMARC record<br><small><code>no TXT record on _dmarc.example.test</code></small></td><td><ol><li>Publish a DMARC record with p=none</li><li>Read the reports, then move to quarantine</li></ol></td><td class="nw">NIST CSF PR.PS-01</td></tr>
-      <tr><td><span class="chip low">low</span></td><td>No DKIM key at common selectors<br><small><code>checked: default, google, selector1 ...</code></small></td><td><ol><li>Turn on DKIM signing at your mail provider</li></ol></td><td class="nw">NIST CSF PR.PS-01</td></tr>
-    </tbody>
-  </table></div>
-</section>
-
-<section class="s" id="submit">
-  <h2>What you can submit</h2>
-  <div class="tw"><table>
-    <thead><tr><th>Submission</th><th>Format</th><th>Status</th></tr></thead>
-    <tbody>
-      <tr><td>Website address</td><td>A public <code>https://</code> URL. You prove control with a text file on the site or a DNS TXT record.</td><td><span class="st on">Available</span></td></tr>
-      <tr><td>n8n workflow</td><td>Exported <code>.json</code></td><td><span class="st on">Available</span></td></tr>
-      <tr><td>Make scenario</td><td>Exported blueprint <code>.json</code></td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>AI agent system prompt</td><td><code>.txt</code> or <code>.md</code></td><td><span class="st part">Partial</span></td></tr>
-      <tr><td>Live agent endpoint</td><td>Endpoint URL and a test key you own</td><td><span class="st off">Planned</span></td></tr>
-      <tr><td>Zapier or GoHighLevel</td><td>Screenshots (<code>.png</code>, <code>.jpg</code>) or a written description, reviewed by hand</td><td><span class="st off">Manual</span></td></tr>
+      <tr><td>Website</td><td>Secret keys in front-end code, public <code>.env</code>, <code>.git</code> and source maps, missing security headers, open admin pages, outdated libraries, certificate and email records</td></tr>
+      <tr><td>Any file</td><td>Antivirus test signature, disguised programs, double extensions, macros, active PDFs, download-and-run scripts, web shells, stored passwords</td></tr>
+      <tr><td>HTML and CSS</td><td>Unclosed tags, missing alt text and labels, duplicate ids, phone setup, missing semicolons, misspelled properties, bad colours</td></tr>
+      <tr><td>n8n and Make</td><td>Public webhooks, plain-text keys, no failure alert</td></tr>
+      <tr><td>AI agent prompt</td><td>Secrets in the prompt, no prompt-injection rule, broad powers, no approval step</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -239,43 +227,53 @@ footer a{color:var(--mut)}
 <section class="s" id="safety">
   <h2>Safety</h2>
   <ul class="rules">
-    <li>A site is scanned only after you prove you control it, by a text file on the site or a DNS TXT record.</li>
-    <li>Checks are passive. Nothing is exploited and no private data is downloaded.</li>
+    <li>Scan only sites you own or have written permission to test.</li>
     <li>Found secrets are masked and never stored in full.</li>
-    <li>Uploaded files are parsed as plain JSON or text, never run, and never saved or logged. Our logs hold only the request type, result and finding count.</li>
-    <li>Scans are rate-limited per visitor and logged without content. The <a href="privacy.html">Privacy notice</a> lists exactly what is kept.</li>
-    <li>A clean result means these checks found nothing. It does not mean a system is secure.</li>
+    <li>Uploaded files are never run, saved or logged.</li>
+    <li>Scans are rate-limited per visitor. The <a href="privacy.html">Privacy notice</a> lists what is kept.</li>
+    <li>A clean result means these checks found nothing. It does not mean something is safe.</li>
   </ul>
 </section>
 </main>
-<footer><div class="wrap"><span>AI Exposure Check</span><span><a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a></span></div></footer>
+<footer><div class="wrap"><span>Athena Shield</span><span><a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a></span></div></footer>
 
 <script>
 const $ = id => document.getElementById(id);
-const verdict = s => s >= 80 ? "Low exposure" : s >= 50 ? "Moderate exposure" : "High exposure";
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let last = null; // the site request, kept so "Verify and scan" can repeat it
+const SAMPLES = {
+  file: ["EICAR test virus", "photo.jpg", "invoice.pdf.bat", "download-run.ps1", "setup.sh", "webshell.php", "app_secrets.py", "clean_script.py", "config.env", "popup.pdf", "macro_report.docm", "tools.zip", "tracker.js", "startup.vbs", "cleanup.sql", "data.csv", "settings.yaml", "feed.xml"],
+  code: ["good.html", "bad.html", "good.css", "bad.css"],
+  flow: ["n8n-bad.json", "n8n-good.json", "make-bad.json", "make-good.json", "agent-bad.md", "agent-good.txt"]
+};
 
 function busy(on) {
-  $("load").hidden = !on; $("go").disabled = on; $("verify").disabled = on; $("w").disabled = on;
+  $("load").hidden = !on;
+  document.querySelectorAll(".hero button, .hero input[type=file]").forEach(b => b.disabled = on);
   $("go").textContent = on ? "Scanning" : "Scan site";
 }
+function clear() { $("status").className = ""; $("status").textContent = ""; $("results").hidden = true; }
 function fail(msg) { $("status").className = "err"; $("status").textContent = msg; $("results").hidden = true; }
 
-function render(d, target) {
+function verdict(d, kind) {
+  if (kind === "file") {
+    const worst = d.findings[0] && d.findings[0].severity;
+    return worst === "critical" ? "Dangerous" : worst === "high" ? "Suspicious" : worst ? "Use with care" : "No known threats found";
+  }
+  if (kind === "code") return d.score >= 90 ? "Looks good" : d.score >= 60 ? "Needs work" : "Many problems";
+  return d.score >= 80 ? "Low exposure" : d.score >= 50 ? "Moderate exposure" : "High exposure";
+}
+
+function render(d, target, kind) {
   const box = $("results"); box.replaceChildren();
   const sum = el("div", "summary");
   const num = el("div", "num", String(d.score)); num.append(el("small", null, " / 100"));
   const txt = el("div");
-  txt.append(el("div", "verdict", verdict(d.score)));
+  txt.append(el("div", "verdict", verdict(d, kind)));
   const counts = {}; d.findings.forEach(f => counts[f.severity] = (counts[f.severity] || 0) + 1);
   const parts = ["critical", "high", "medium", "low"].filter(k => counts[k]).map(k => counts[k] + " " + k);
   txt.append(el("p", "target", d.findings.length ? d.findings.length + " finding" + (d.findings.length > 1 ? "s" : "") + ": " + parts.join(", ") : "No findings"));
   txt.append(el("p", "target", "Checked: " + target));
-  if (d.previous) {
-    const diff = d.score - d.previous.score;
-    txt.append(el("p", "target", "Last scan: " + d.previous.score + " on " + new Date(d.previous.t * 1000).toLocaleDateString() + " (" + (diff > 0 ? "+" : "") + diff + ")"));
-  }
+  if (d.info) txt.append(el("p", "target", d.info.size + " bytes, SHA-256 " + d.info.sha256));
   sum.append(num, txt); box.append(sum);
   if (!d.findings.length) box.append(el("div", "clean", "These checks found no problems."));
   else {
@@ -290,52 +288,88 @@ function render(d, target) {
     });
     box.append(ol);
   }
-  box.append(el("p", "fine", "Reference IDs are an indicative mapping to NIST CSF 2.0 and the Essential Eight, not a compliance claim."));
+  if (d.findings.some(f => f.ref)) box.append(el("p", "fine", "Reference IDs are an indicative mapping to NIST CSF 2.0 and the Essential Eight, not a compliance claim."));
   box.hidden = false; box.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-async function run(body, target) {
-  $("status").className = ""; $("status").textContent = "Scanning " + target + "..."; $("results").hidden = true; $("proof").hidden = true; busy(true);
+async function run(body, target, kind) {
+  clear(); $("status").textContent = "Checking " + target + "..."; busy(true);
   try {
     const r = await fetch("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const d = await r.json();
-    if (r.status === 403 && d.proof) {
-      $("ph").textContent = target; $("pf").textContent = d.proof.file_url; $("pt").textContent = d.proof.token;
-      $("pd").textContent = d.proof.dns_name; $("pt2").textContent = d.proof.token;
-      $("proof").hidden = false; $("status").textContent = "Ownership is not proven yet.";
-      $("proof").scrollIntoView({ behavior: "smooth", block: "nearest" });
-      return;
-    }
-    if (!r.ok) return fail(d.error || "The scan failed. Try again.");
-    $("status").textContent = ""; render(d, target);
+    if (!r.ok) return fail(d.error || "The check failed. Try again.");
+    $("status").textContent = ""; render(d, target, kind);
   } catch (e) { fail("Could not reach the scanner. Check your connection and try again."); }
   finally { busy(false); }
 }
 
-function siteRequest() {
+const base64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(f); });
+
+async function handle(kind, blob, name) {
+  if (kind === "file") {
+    if (!blob.size || blob.size > 2000000) return fail("Choose a file between 1 byte and 2 MB.");
+    return run({ file: { name, data: await base64(blob) } }, name, kind);
+  }
+  if (blob.size > (kind === "code" ? 500000 : 1000000)) return fail("That file is too large.");
+  const text = await blob.text(), low = name.toLowerCase();
+  if (kind === "code") {
+    if (!/\.(html?|css)$/.test(low)) return fail("Upload an .html or .css file.");
+    $("src").value = text;
+    return run({ code: { name, text } }, name, kind);
+  }
+  if (low.endsWith(".json")) {
+    let j; try { j = JSON.parse(text); } catch { return fail("That file is not valid JSON."); }
+    return run({ workflow: j }, name, kind);
+  }
+  if (/\.(txt|md)$/.test(low)) return run({ agent_prompt: text }, name, kind);
+  fail("Upload a .json, .txt or .md file.");
+}
+
+document.querySelectorAll("[data-tab]").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(o => o.setAttribute("aria-selected", o === t));
+  document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  clear();
+}));
+
+$("f").addEventListener("submit", e => {
+  e.preventDefault();
   const v = $("u").value.trim();
   if (!/^https?:\/\/.+\..+/i.test(v)) return fail("Enter a full web address, for example https://yoursite.com");
   if (!$("ok").checked) return fail("Tick the box to confirm you own this site or have permission to test it.");
   const email = $("em").value.trim();
-  last = { body: { url: v, accept: true, email: email, contact_ok: $("co").checked && !!email }, target: v };
-  run(last.body, last.target);
-}
-$("f").addEventListener("submit", e => { e.preventDefault(); siteRequest(); });
-$("verify").addEventListener("click", () => last ? run(last.body, last.target) : siteRequest());
-
-$("w").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f) return;
-  $("fname").textContent = f.name;
-  e.target.value = "";
-  if (f.size > 1000000) return fail("That file is over 1 MB.");
-  const name = f.name.toLowerCase();
-  if (name.endsWith(".json")) {
-    let j; try { j = JSON.parse(await f.text()); } catch { return fail("That file is not valid JSON."); }
-    run({ workflow: j }, f.name);
-  } else if (name.endsWith(".txt") || name.endsWith(".md")) {
-    run({ agent_prompt: await f.text() }, f.name);
-  } else fail("Upload a .json, .txt or .md file.");
+  run({ url: v, accept: true, email: email, contact_ok: $("co").checked && !!email }, v, "site");
 });
+
+document.querySelectorAll("input[data-kind]").forEach(i => i.addEventListener("change", () => {
+  const f = i.files[0]; if (!f) return;
+  handle(i.dataset.kind, f, f.name); i.value = "";
+}));
+
+document.querySelectorAll("[data-drop]").forEach(z => {
+  ["dragover", "dragleave", "drop"].forEach(n => z.addEventListener(n, e => {
+    e.preventDefault(); z.classList.toggle("over", n === "dragover");
+    if (n === "drop" && e.dataTransfer.files[0]) handle(z.dataset.drop, e.dataTransfer.files[0], e.dataTransfer.files[0].name);
+  }));
+});
+
+$("lint").addEventListener("click", () => {
+  const text = $("src").value;
+  if (!text.trim()) return fail("Paste some HTML or CSS first.");
+  const name = text.trim().startsWith("<") ? "pasted.html" : "pasted.css";
+  run({ code: { name, text } }, name, "code");
+});
+
+document.querySelectorAll("[data-samples]").forEach(box => SAMPLES[box.dataset.samples].forEach(name => {
+  const b = el("button", null, name); b.type = "button";
+  b.addEventListener("click", async () => {
+    // The EICAR string is built here, not stored as a file, so antivirus does not delete it from disk.
+    if (name === "EICAR test virus") return handle("file", new Blob(["X5O!P%@AP[4\\PZX54(P^)7CC)7}$" + "EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*"]), "eicar.txt");
+    const r = await fetch("samples/" + name);
+    if (!r.ok) return fail("Sample not found.");
+    handle(box.dataset.samples, await r.blob(), name);
+  });
+  box.append(b);
+}));
 </script>
 </body>
 </html>

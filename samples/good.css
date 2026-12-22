@@ -1,0 +1,4 @@
+:root { --brand: #1f4fd8; }
+body { margin: 0; font-family: system-ui, sans-serif; }
+.button { background: var(--brand); color: #fff; padding: 12px 20px; border-radius: 8px; }
+.button:focus-visible { outline: 2px solid var(--brand); }

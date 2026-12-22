@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""AI exposure scanner. Passive checks, stdlib only.
-Usage: python scan.py <url> [--no-proof]   scan a site; ownership proof (file or DNS TXT) is required unless --no-proof
+"""Athena Shield scanner. Passive checks, stdlib only.
+Usage: python scan.py <url>                scan a site you own or have permission to test
        python scan.py <workflow.json>      check an n8n export or Make blueprint offline
        python scan.py <prompt.txt|.md>     review an AI agent's system prompt offline
        python scan.py --selftest
 shortcut: library list is small and hard-coded (upgrade to an OSV lookup); agent check reads the prompt text only, it does not test a live agent.
 """
-import hashlib, json, os, re, secrets, socket, ssl, sys, time, urllib.error, urllib.request
+import json, re, secrets, socket, ssl, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from urllib.parse import quote, urljoin, urlparse
 
@@ -36,18 +36,6 @@ REFS = {
 }
 
 
-def token(host, secret_file=SECRET_FILE):
-    secret = os.environ.get("SCAN_SECRET")
-    if secret is None:
-        try:
-            if not os.path.exists(secret_file):
-                open(secret_file, "w").write(secrets.token_hex(16))
-            secret = open(secret_file).read()
-        except OSError:  # read-only serverless disk; set SCAN_SECRET for a private salt
-            secret = "exposure-check"
-    return hashlib.sha256((secret + host).encode()).hexdigest()[:32]
-
-
 check_url = lambda url: True  # the hosted API swaps this to block redirects to non-public addresses
 
 
@@ -63,7 +51,7 @@ opener = urllib.request.build_opener(_Redirect)
 
 def get(url, headers=None):
     time.sleep(0.2)  # polite rate limit
-    req = urllib.request.Request(url, headers={"User-Agent": "exposure-scan/0.2", **(headers or {})})
+    req = urllib.request.Request(url, headers={"User-Agent": "athena-shield/0.3", **(headers or {})})
     try:
         with opener.open(req, timeout=10) as r:
             return r.status, dict(r.headers), r.read(500_000).decode("utf-8", "replace")
@@ -86,20 +74,6 @@ def doh_txt(name):
 
 
 txt = doh_txt  # tests replace this
-
-
-class ProofRequired(PermissionError):
-    def __init__(self, host, base, tok):
-        self.token, self.file_url, self.dns_name = tok, base + PROOF_PATH, "_exposure-scan." + host
-        super().__init__(f"Ownership not proven for {host}. Publish {tok} at {self.file_url} or as a DNS TXT record on {self.dns_name}.")
-
-
-def owns(host, base, secret_file=SECRET_FILE):
-    tok = token(host, secret_file)
-    code, _, body = get(base + PROOF_PATH)
-    if code == 200 and tok in body:
-        return True
-    return is_name(host) and any(tok in t for t in txt("_exposure-scan." + host))
 
 
 def cert_findings(cert, now=None):
@@ -168,14 +142,12 @@ def done(out):
     return sorted(out, key=lambda f: -WEIGHT[f["severity"]])
 
 
-def scan(base, secret_file=SECRET_FILE, proof=True):
+def scan(base):
     p = urlparse(base)
     if p.scheme not in ("http", "https") or not p.hostname:
         raise ValueError("Enter a full http(s) URL.")
     host = p.hostname.lower()
     base = f"{p.scheme}://{p.netloc}"
-    if proof and not owns(host, base, secret_file):
-        raise ProofRequired(host, base, token(host, secret_file))
     out = []
     add = lambda i, sev, what, evidence, fix: out.append(dict(id=i, severity=sev, finding=what, proof=evidence, fix=fix))
 
@@ -301,18 +273,14 @@ def score(findings):
 def selftest():
     import tempfile, threading
     from http.server import BaseHTTPRequestHandler, HTTPServer
-    sf = os.path.join(tempfile.mkdtemp(), "secret")
     flawed = "sk_live_" + "a1B2c3D4e5F6g7H8i9J0k1L2"
-    state = {"proof": False}
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def do_GET(self):
-            host = self.headers["Host"].split(":")[0]
             pages = {"/": '<script src="/app.js"></script><script src="https://cdn.example/jquery-3.4.1.min.js"></script>',
                      "/app.js": f'var k="{flawed}";', "/.env": "DB_PASS=hunter2", "/robots.txt": "User-agent: *",
-                     "/sitemap.xml": "<loc>http://x/admin/panel</loc>", "/wp-login.php": "login",
-                     PROOF_PATH: token(host, sf) if state["proof"] else "nope"}
+                     "/sitemap.xml": "<loc>http://x/admin/panel</loc>", "/wp-login.php": "login"}
             body = pages.get(self.path)
             self.send_response(200 if body else 404); self.end_headers()
             self.wfile.write((body or "").encode())
@@ -320,28 +288,16 @@ def selftest():
     srv = HTTPServer(("127.0.0.1", 0), H)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     url = f"http://127.0.0.1:{srv.server_port}"
-    try:
-        scan(url, sf); raise SystemExit("FAIL: scanned an unverified target")
-    except ProofRequired as e:
-        assert e.token and e.dns_name == "_exposure-scan.127.0.0.1" and e.file_url.endswith(PROOF_PATH)
-    state["proof"] = True
-    f = scan(url, sf)
+    f = scan(url)
     ids = {x["id"] for x in f}
     assert {"W-01", "W-04", "W-05", "W-06", "S-01", "S-03", "L-01"} <= ids, ids
     assert all(x["ref"] for x in f), "missing standard reference"
     assert not any(flawed in json.dumps(x) for x in f), "secret leaked in full"
     assert score(f) < 100
 
-    # DNS proof, with DNS lookups faked
+    # email checks, with DNS lookups faked
     real = globals()["txt"]
     try:
-        host = "fake.example.com"
-        globals()["txt"] = lambda name: [token(host, sf)] if name == "_exposure-scan." + host else []
-        state["proof"] = False
-        assert owns(host, url, sf), "DNS proof rejected"
-        globals()["txt"] = lambda name: ["nope"]
-        assert not owns(host, url, sf), "wrong DNS proof accepted"
-        # email checks
         globals()["txt"] = lambda name: ["v=spf1 -all"] if name == "example.com" else []
         assert {x[0] for x in email_findings("example.com")} == {"E-02", "E-03"}
         full = {"example.com": ["v=spf1 -all"], "_dmarc.example.com": ["v=DMARC1; p=reject"], "default._domainkey.example.com": ["v=DKIM1; p=abc"]}
@@ -391,8 +347,8 @@ def selftest():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--selftest"]:
         selftest()
-    elif len(sys.argv) in (2, 3):
-        target = [a for a in sys.argv[1:] if not a.startswith("--")][0]
+    elif len(sys.argv) == 2:
+        target = sys.argv[1]
         try:
             if target.endswith(".json"):
                 f = scan_workflow(json.load(open(target, encoding="utf-8")))
@@ -400,8 +356,8 @@ if __name__ == "__main__":
                 f = scan_agent(open(target, encoding="utf-8").read())
             else:
                 print("Only scan sites you own or have permission to test.", file=sys.stderr)
-                f = scan(target, proof="--no-proof" not in sys.argv)
-        except (PermissionError, ValueError) as e:
+                f = scan(target)
+        except ValueError as e:
             sys.exit(str(e))
         print(f"Protection score: {score(f)}/100")
         for i, x in enumerate(f, 1):

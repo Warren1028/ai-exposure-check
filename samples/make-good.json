@@ -1,0 +1,3 @@
+{"name":"Make scenario (good)","flow":[
+{"id":1,"module":"google-sheets:addRow","parameters":{"connection":12}}
+]}

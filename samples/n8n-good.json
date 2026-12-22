@@ -1,0 +1,4 @@
+{"name":"Lead intake (good)","nodes":[
+{"name":"Webhook","type":"n8n-nodes-base.webhook","parameters":{"path":"lead","authentication":"headerAuth"}},
+{"name":"Send to CRM","type":"n8n-nodes-base.httpRequest","parameters":{"url":"https://crm.example.com/api","headerParameters":{"parameters":[{"name":"Authorization","value":"={{$env.CRM_TOKEN}}"}]}}}
+],"settings":{"errorWorkflow":"alerts-123"},"connections":{}}

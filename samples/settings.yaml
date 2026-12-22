@@ -1,0 +1,3 @@
+service: demo
+port: 8080
+api_key: FAKEkey1234567890

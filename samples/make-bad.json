@@ -1,0 +1,4 @@
+{"name":"Make scenario (bad)","flow":[
+{"id":1,"module":"gateway:CustomWebHook","parameters":{"hook":123}},
+{"id":2,"module":"http:ActionSendData","mapper":{"url":"https://api.example.com","headers":[{"name":"X-Api-Key","value":"FAKEMAKEKEY12345678"}]}}
+]}

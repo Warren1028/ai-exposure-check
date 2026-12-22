@@ -1,9 +1,9 @@
-"""Small storage layer for scan history and saved leads, with two optional backends:
-  1. Upstash/Vercel KV Redis over REST (UPSTASH_REDIS_REST_* or KV_REST_API_*): history, leads and rate limits shared across instances.
-  2. Vercel Blob, private store (BLOB_READ_WRITE_TOKEN): history and leads as small JSON files.
+"""Small storage layer for saved leads and rate limits, with two optional backends:
+  1. Upstash/Vercel KV Redis over REST (UPSTASH_REDIS_REST_* or KV_REST_API_*): leads and rate limits shared across instances.
+  2. Vercel Blob, private store (BLOB_READ_WRITE_TOKEN): leads as a small JSON file.
 With neither, nothing is saved and rate limits are kept in memory per server instance.
 shortcut: Blob is read-modify-write on one file, so two leads in the same instant can overwrite each other; use Redis if volume grows."""
-import json, os, re, time, urllib.error, urllib.request
+import json, os, time, urllib.error, urllib.request
 
 URL = os.environ.get("UPSTASH_REDIS_REST_URL") or os.environ.get("KV_REST_API_URL")
 TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN") or os.environ.get("KV_REST_API_TOKEN")
@@ -57,10 +57,6 @@ def _blob_put(path, data):
     urllib.request.urlopen(req, timeout=10).close()
 
 
-def _hist_path(host):
-    return "hist/" + re.sub(r"[^a-z0-9.-]", "_", host.lower()) + ".json"
-
-
 # ---- public API ----
 def allow(key, limit, window):
     """True while `key` has made at most `limit` calls in the last `window` seconds."""
@@ -76,31 +72,6 @@ def allow(key, limit, window):
     hits = [t for t in _mem.get(key, []) if now - t < window] + [now]
     _mem[key] = hits
     return len(hits) <= limit
-
-
-def last_scan(host):
-    try:
-        if redis_on():
-            r = cmd("LRANGE", "hist:" + host, 0, 0)
-            return json.loads(r[0]) if r else None
-        if blob_on():
-            h = _blob_get(_hist_path(host)) or []
-            return h[0] if h else None
-    except Exception:
-        pass
-    return None
-
-
-def save_scan(host, score, findings):
-    entry = {"t": int(time.time()), "score": score, "findings": findings}
-    try:
-        if redis_on():
-            cmd("LPUSH", "hist:" + host, json.dumps(entry))
-            cmd("LTRIM", "hist:" + host, 0, 49)
-        elif blob_on():
-            _blob_put(_hist_path(host), ([entry] + (_blob_get(_hist_path(host)) or []))[:50])
-    except Exception:
-        pass
 
 
 def add_lead(email, host, score):
