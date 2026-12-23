@@ -577,7 +577,18 @@ if (!calm && "IntersectionObserver" in window) {
   addEventListener("scroll", frame, { passive: true }); addEventListener("resize", frame); frame();
 
   if (window.Lenis) {
-    const lenis = new Lenis({ autoRaf: true, lerp: .09, anchors: true });
+    // A trackpad flick sends a long stream of large deltas. Cap how far ahead of the page they can
+    // push the target, so a small swipe cannot fly to the bottom. Menu links are not affected.
+    const lenis = new Lenis({
+      autoRaf: true, lerp: .09, anchors: true, wheelMultiplier: .7,
+      virtualScroll: data => {
+        if (data.event.type !== "wheel" || data.event.ctrlKey || !data.deltaY) return true;
+        const way = Math.sign(data.deltaY), ahead = (lenis.targetScroll - lenis.animatedScroll) * way;
+        const room = innerHeight * .35 - Math.max(0, ahead);
+        data.deltaY = way * Math.max(.01, Math.min(Math.abs(data.deltaY), room / .7));  // never 0: Lenis would hand the event back to the browser
+        return true;
+      },
+    });
     lenis.on("scroll", frame);
     document.getElementById("src").setAttribute("data-lenis-prevent", "");
     Element.prototype.scrollIntoView = function () { lenis.resize(); lenis.scrollTo(this, { offset: -16 }); };
