@@ -1,4 +1,4 @@
-# Athena Shield
+# AthenaShield
 Website scan, file virus check, HTML/CSS check, and n8n/Make/AI agent review. Python 3, stdlib only.
 
 ```
