@@ -191,6 +191,40 @@ nav a:last-child{background:var(--cta);border-color:var(--cta);color:var(--navy)
 .meter.reveal:not(.in) i::after{width:0}
 details[open] p{animation:rise .45s var(--ease)}
 @media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* ---- floema-style motion and first screen ---- */
+:root{--expo:cubic-bezier(.19,1,.22,1)}
+html{scroll-behavior:auto}
+.lenis.lenis-stopped{overflow:hidden}
+header{animation:drop 1.2s var(--expo) both}
+@keyframes drop{from{opacity:0;transform:translateY(-100%)}to{opacity:1;transform:none}}
+@keyframes word{from{transform:translateY(110%)}to{transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes grow{from{clip-path:inset(100% 0 0 0 round 999px 999px 0 0)}to{clip-path:inset(0 0 0 0 round 999px 999px 0 0)}}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .14em;margin-bottom:-.14em}
+.w i{display:inline-block;font-style:normal;animation:word 1.2s var(--expo) both;animation-delay:calc(var(--w) * 45ms)}
+
+.hero{height:calc(100svh - 90px);min-height:600px;display:flex;flex-direction:column;padding-top:clamp(8px,3vh,40px);overflow:hidden}
+.hero h1{animation:none;max-width:none;font-size:clamp(38px,min(6.2vw,10.5vh),112px);line-height:1}
+.herocta{margin-top:clamp(16px,3vh,32px);animation:up 1.2s var(--expo) .35s both}
+.stage{flex:1;min-height:0;margin-top:clamp(16px,3vh,32px);align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.stage .side{align-self:end;padding-bottom:clamp(20px,6vh,64px);animation:up 1.2s var(--expo) .55s both}
+.arch{height:auto;min-height:0;animation:grow 1.4s var(--expo) .2s both;padding-top:24px}
+.arch svg{width:auto;height:min(100%,400px);max-width:86%;animation:up 1.4s var(--expo) .45s both}
+@media(max-width:860px){.hero{height:auto;min-height:0}.stage .side{align-self:center}.arch{height:380px}.arch svg{height:320px}}
+
+/* the next section slides up over the first screen, inset at first, then full width */
+#check{z-index:1;clip-path:inset(0 var(--inset,0px) 0 var(--inset,0px) round var(--round,0px) var(--round,0px) 0 0)}
+.panel{overflow:hidden;border-radius:28px 28px 0 0}
+.panel .body{will-change:transform}
+.reveal{transform:translateY(60px);transition:opacity 1.2s var(--expo),transform 1.2s var(--expo)}
+.line .w i{animation:none;transform:translateY(110%);transition:transform 1.2s var(--expo);transition-delay:calc(var(--w) * 45ms)}
+.line.in .w i{transform:none}
+.btn,.pill,.tabs button,.stabs button,.samples button,nav a,.plans article{transition-timing-function:var(--expo);transition-duration:.6s}
+.console [data-panel]:not([hidden]),.pane:not([hidden]),#results:not([hidden]) .summary,#results:not([hidden]) .finding,#results:not([hidden]) .clean{animation-timing-function:var(--expo);animation-duration:.9s}
+@media(prefers-reduced-motion:reduce){header,.herocta,.stage .side,.arch,.w i{animation:none!important}.line .w i{transform:none}#check{clip-path:none}}
+@media(max-width:860px){.stage{flex:none;grid-template-rows:none;align-items:start;gap:20px}.arch{height:380px}}
+@media(min-width:1400px){.stage .side p{font-size:20px}}
 </style>
 </head>
 <body>
@@ -201,7 +235,7 @@ details[open] p{animation:rise .45s var(--ease)}
 
 <main>
 <div class="hero">
-  <h1>Find the security holes your AI tools left behind</h1>
+  <h1 aria-label="Find the security holes your AI tools left behind"><span aria-hidden="true"><span class="w"><i style="--w:0">Find</i></span> <span class="w"><i style="--w:1">the</i></span> <span class="w"><i style="--w:2">security</i></span> <span class="w"><i style="--w:3">holes</i></span><br><span class="w"><i style="--w:4">your</i></span> <span class="w"><i style="--w:5">AI</i></span> <span class="w"><i style="--w:6">tools</i></span> <span class="w"><i style="--w:7">left</i></span> <span class="w"><i style="--w:8">behind</i></span></span></h1>
   <div class="herocta"><a class="btn cta" href="#check">Run a free check &rarr;</a></div>
   <div class="stage">
     <div class="side"><p>AthenaShield scans websites, files, automations and AI agents for weak spots.</p><a class="ul" href="https://calendly.com/warrren10-ocampo/new-meeting" target="_blank" rel="noopener">Book a 15-minute call</a></div>
@@ -506,8 +540,49 @@ document.querySelectorAll("[data-s]").forEach(t => t.addEventListener("click", (
 
 if (!calm && "IntersectionObserver" in window) {
   const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll(".panel .body, #report h2, .stabs, .anat, .meter, .plans article, .call .txt, .faq details, #check .intro, .console").forEach(n => { n.classList.add("reveal"); seen.observe(n); });
+  document.querySelectorAll(".stabs, .anat, .meter, .plans article, .call .txt, .faq details, #check .intro, .console").forEach(n => { n.classList.add("reveal"); seen.observe(n); });
 }
+</script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk" crossorigin="anonymous"></script>
+<script>
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Section headings rise word by word when they come into view.
+  const titles = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); titles.unobserve(e.target); } }), { rootMargin: "0px 0px -10% 0px" });
+  document.querySelectorAll("#report h2, .panel h3, .call h2, .faq h2, #services h2").forEach(h => {
+    h.setAttribute("aria-label", h.textContent);
+    h.replaceChildren(...h.textContent.split(" ").flatMap((word, n) => {
+      const mask = document.createElement("span"), inner = document.createElement("i");
+      mask.className = "w"; mask.setAttribute("aria-hidden", "true"); inner.textContent = word; inner.style.setProperty("--w", n);
+      mask.append(inner); return [mask, " "];
+    }));
+    h.classList.add("line"); titles.observe(h);
+  });
+
+  // Scroll-linked motion: the same values drive every frame, so it follows the wheel exactly.
+  const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1"), arch = hero.querySelector(".arch"), check = document.getElementById("check");
+  const panels = [...document.querySelectorAll(".panel")];
+  const clamp = n => Math.max(0, Math.min(1, n));
+  function frame() {
+    const vh = innerHeight, y = scrollY, out = clamp(y / vh);
+    h1.style.transform = `translate3d(0,${y * .28}px,0)`; h1.style.opacity = 1 - out * .9;
+    arch.style.transform = `translate3d(0,${y * .12}px,0)`;
+    const near = clamp((check.getBoundingClientRect().top) / vh);
+    check.style.setProperty("--inset", near * 48 + "px"); check.style.setProperty("--round", near * 40 + "px");
+    if (innerWidth > 760) panels.forEach(panel => {
+      const top = panel.getBoundingClientRect().top;
+      panel.firstElementChild.nextElementSibling.style.transform = `translate3d(0,${clamp(top / vh) * 140}px,0)`;
+    });
+  }
+  addEventListener("scroll", frame, { passive: true }); addEventListener("resize", frame); frame();
+
+  if (window.Lenis) {
+    const lenis = new Lenis({ autoRaf: true, lerp: .09, anchors: true });
+    lenis.on("scroll", frame);
+    document.getElementById("src").setAttribute("data-lenis-prevent", "");
+    Element.prototype.scrollIntoView = function () { lenis.resize(); lenis.scrollTo(this, { offset: -16 }); };
+  }
+})();
 </script>
 </body>
 </html>
