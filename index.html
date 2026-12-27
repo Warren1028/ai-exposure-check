@@ -567,12 +567,13 @@ if (!calm && "IntersectionObserver" in window) {
   });
 
   // Scroll-linked motion: the same values drive every frame, so it follows the wheel exactly.
-  const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1"), check = document.getElementById("check");
+  const hero = document.querySelector(".hero"), check = document.getElementById("check");
   const panels = [...document.querySelectorAll(".panel")];
   const clamp = n => Math.max(0, Math.min(1, n));
   function frame() {
     const vh = innerHeight, y = scrollY, out = clamp(y / vh);
-    h1.style.transform = `translate3d(0,${y * .28}px,0)`; h1.style.opacity = 1 - out * .9;
+    // the whole first screen drifts as one block, so nothing slides over anything else
+    hero.style.transform = `translate3d(0,${y * .28}px,0)`; hero.style.opacity = 1 - out * .9;
     const near = clamp((check.getBoundingClientRect().top) / vh);
     check.style.setProperty("--inset", near * 48 + "px"); check.style.setProperty("--round", near * 40 + "px");
     if (innerWidth > 760) panels.forEach(panel => {
