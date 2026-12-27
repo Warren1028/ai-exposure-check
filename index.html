@@ -283,6 +283,11 @@ header{animation:drop 1.2s var(--expo) both}
         </div>
       </details>
     </form>
+    <div class="samples">Also checks your database and API:
+      <button type="button" data-demo="w02">Sample: open database (W-02)</button>
+      <button type="button" data-demo="w03">Sample: API with no login (W-03)</button>
+    </div>
+    <p class="note">To test these two on your own site, publish a file at <code>/.well-known/athena-shield.txt</code> containing <code>athena-shield: allow</code>, then scan it.</p>
   </div>
 
   <div class="card" data-panel="file" role="tabpanel" hidden>
@@ -549,6 +554,17 @@ if (!calm && "IntersectionObserver" in window) {
   const seen = new IntersectionObserver(list => list.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); seen.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
   document.querySelectorAll(".stabs, .anat, .meter, .plans article, .call .txt, .faq details, #check .intro, .console").forEach(n => { n.classList.add("reveal"); seen.observe(n); });
 }
+// Example reports for the two checks that need a site with a database or API. Nothing is scanned.
+const DEMOS = {
+  w02: { score: 60, findings: [
+    { id: "W-02", severity: "critical", finding: "Anyone can read the Supabase table 'profiles'", proof: "42 rows readable with the public key", fix: "Turn on Row Level Security and allow only the rows each user may see. Ignore if this data is meant to be public", ref: "NIST CSF PR.AA-05" },
+    { id: "W-02", severity: "high", finding: "Anyone can read the Supabase table 'products'", proof: "18 rows readable with the public key", fix: "Turn on Row Level Security and allow only the rows each user may see. Ignore if this data is meant to be public", ref: "NIST CSF PR.AA-05" } ] },
+  w03: { score: 75, findings: [
+    { id: "W-03", severity: "critical", finding: "API route answers without a login: /api/users", proof: "returned fields: email, id", fix: "Check the signed-in user on the server before returning data. Ignore if this route is meant to be public", ref: "NIST CSF PR.AA-03" } ] }
+};
+document.querySelectorAll("[data-demo]").forEach(b => b.addEventListener("click", () => {
+  clear(); render(DEMOS[b.dataset.demo], "sample data, not a real scan", "site");
+}));
 </script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js" integrity="sha384-kdY9hFBPoAPpxcrLihsO3APivFOxtQwSeYdzFD5CIIfLurwhdMrEHhkQxZJDkxgk" crossorigin="anonymous"></script>
 <script>
