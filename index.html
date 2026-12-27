@@ -225,10 +225,19 @@ header{animation:drop 1.2s var(--expo) both}
 @media(prefers-reduced-motion:reduce){header,.herocta,.stage .side,.arch,.w i{animation:none!important}.line .w i{transform:none}#check{clip-path:none}}
 @media(max-width:860px){.stage{flex:none;grid-template-rows:none;align-items:start;gap:20px}.arch{height:380px}}
 @media(min-width:1400px){.stage .side p{font-size:20px}}
+
+/* no mascot: the first screen is type only, centred */
+.hero{height:calc(100svh - 90px);min-height:520px;justify-content:center;padding-bottom:6vh}
+.hero h1{font-size:clamp(40px,min(7.4vw,13vh),136px)}
+.stage{flex:none;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 48px;text-align:center;margin-top:clamp(28px,6vh,64px)}
+.stage .side,.stage .side:last-child{padding:0;align-self:start;justify-self:center}
+.stage p{margin:0 auto 6px}
+.call{padding-bottom:104px}.call .solo{text-align:center}.call .txt{padding-bottom:0}.call p{margin-inline:auto}
+@media(max-width:860px){.hero{height:auto;min-height:0;padding-bottom:64px}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 36"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6Z" fill="currentColor"/><path d="m9.5 17.5 4.8 4.8 8.6-9.4" fill="none" stroke="var(--tick,#ff9cc2)" stroke-width="3.6"/></symbol><symbol id="ath" viewBox="0 -24 300 354" overflow="visible"><ellipse cx="150" cy="318" rx="74" ry="9" fill="#000" opacity=".35"/><g transform="rotate(-7.6 178 236)"><path d="M176 238 Q220 230 222 192 Q224 166 206 162 Q216 182 198 198 Q186 212 172 222 Z" fill="#fff6ea" stroke="#06101f" stroke-width="4" stroke-linejoin="round"/></g><path d="M130 246 L128 300 M170 246 L172 300" stroke="#06101f" stroke-width="38" stroke-linecap="round"/><path d="M130 246 L128 300 M170 246 L172 300" stroke="#fff6ea" stroke-width="31" stroke-linecap="round"/><ellipse cx="124" cy="308" rx="24" ry="13" fill="#fff6ea" stroke="#06101f" stroke-width="4"/><ellipse cx="176" cy="308" rx="24" ry="13" fill="#fff6ea" stroke="#06101f" stroke-width="4"/><path d="M104 167.09 Q150 151.09 196 167.09 L206 254 Q150 272 94 254 Z" fill="#1c2f6e" stroke="#06101f" stroke-width="4" stroke-linejoin="round"/><path d="M134 161.09 L150 207.09 L166 161.09 Z" fill="#fff" stroke="#06101f" stroke-width="3"/><path d="M132 161.09 L122 185.09 L150 207.09 L178 185.09 L168 161.09" fill="none" stroke="#ff4f9a" stroke-width="5" stroke-linejoin="round"/><path d="M150 167.09 L132 157.09 L132 179.09 Z M150 167.09 L168 157.09 L168 179.09 Z" fill="#ff4f9a" stroke="#06101f" stroke-width="3" stroke-linejoin="round"/><circle cx="150" cy="168.09" r="5" fill="#ff4f9a" stroke="#06101f" stroke-width="2.5"/><path d="M110 177.09 Q96 213.09 104 241.09" fill="none" stroke="#06101f" stroke-width="25" stroke-linecap="round"/><path d="M110 177.09 Q96 213.09 104 241.09" fill="none" stroke="#1c2f6e" stroke-width="18" stroke-linecap="round"/><circle cx="104" cy="245.09" r="12" fill="#fff6ea" stroke="#06101f" stroke-width="3.5"/><g transform="rotate(18 190 177.09)"><path d="M190 177.09 L190 237.09" stroke="#06101f" stroke-width="25" stroke-linecap="round"/><path d="M190 177.09 L190 237.09" stroke="#1c2f6e" stroke-width="18" stroke-linecap="round"/><path d="M190 239.09 L190 327.09" stroke="#06101f" stroke-width="9" stroke-linecap="round"/><path d="M190 239.09 L190 327.09" stroke="#8a5a34" stroke-width="5" stroke-linecap="round"/><circle cx="190" cy="329.09" r="7" fill="#ff4f9a" stroke="#06101f" stroke-width="3"/><circle cx="190" cy="243.09" r="12" fill="#fff6ea" stroke="#06101f" stroke-width="3.5"/></g><g transform="translate(150 137.09) scale(1.25) translate(-150 -137.09)"><path d="M110 79.09 Q80 89.09 85.71 141.09 Q90 163.09 108 157.09 Q116 119.09 110 79.09 Z" fill="#d9a066" stroke="#06101f" stroke-width="3.2" stroke-linejoin="round"/><path d="M190 79.09 Q220 89.09 214.28 141.09 Q210 163.09 192 157.09 Q184 119.09 190 79.09 Z" fill="#d9a066" stroke="#06101f" stroke-width="3.2" stroke-linejoin="round"/><path d="M150 53.1 Q161.6 48.3 170 57.4 Q182.4 58 186 69.7 Q196.8 75.4 194.8 87.3 Q202 97.1 194.8 106.9 Q196.9 118.8 186 124.5 Q182.4 136.2 170 136.7 Q161.6 145.8 150 141.1 Q138.4 145.8 130 136.7 Q117.6 136.2 114 124.5 Q103.2 118.8 105.2 106.9 Q98 97.1 105.2 87.3 Q103.1 75.4 114 69.7 Q117.6 58 130 57.5 Q138.4 48.3 150 53.1 Z" fill="#fff6ea" stroke="#06101f" stroke-width="3.4" stroke-linejoin="round"/><ellipse cx="132" cy="91.09" rx="17" ry="15" fill="#d9a066"/><ellipse cx="168" cy="91.09" rx="17" ry="15" fill="#d9a066"/><path d="M144 57.09 Q150 87.09 156 57.09" fill="#fff6ea"/><path d="M120 45.09 Q150 57.09 180 45.09 L178 31.09 L122 31.09 Z" fill="#1c2f6e" stroke="#06101f" stroke-width="3.2" stroke-linejoin="round"/><path d="M96 29.09 L150 9.09 L204 29.09 L150 47.09 Z" fill="#24397f" stroke="#06101f" stroke-width="3.4" stroke-linejoin="round"/><path d="M110 29.09 L150 14.09 L190 29.09" fill="none" stroke="#3a55a8" stroke-width="2.4"/><circle cx="150" cy="28.09" r="4" fill="#ff4f9a" stroke="#06101f" stroke-width="2"/><path d="M150 28.09 Q180 25.09 190 33.09 L188.7 55.09" fill="none" stroke="#ff4f9a" stroke-width="3.2" stroke-linecap="round"/><path d="M183.7 53.09 L193.7 53.09 L195.7 69.09 L181.7 69.09 Z" fill="#ff4f9a" stroke="#06101f" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="132" cy="91.09" rx="9.5" ry="10.3" fill="#141033" stroke="#06101f" stroke-width="2"/><circle cx="128.6" cy="87.09" r="3.6" fill="#fff"/><circle cx="135.6" cy="94.09" r="1.5" fill="#fff"/><ellipse cx="168" cy="91.09" rx="9.5" ry="10.3" fill="#141033" stroke="#06101f" stroke-width="2"/><circle cx="164.6" cy="87.09" r="3.6" fill="#fff"/><circle cx="171.6" cy="94.09" r="1.5" fill="#fff"/><g fill="#ffffff" fill-opacity=".12" stroke="#1b1420" stroke-width="3.2"><circle cx="132" cy="91.09" r="15"/><circle cx="168" cy="91.09" r="15"/></g><path d="M147 89.09 Q150 85.09 153 89.09" fill="none" stroke="#1b1420" stroke-width="3"/><path d="M117 88.09 L108 84.09 M183 88.09 L192 84.09" stroke="#1b1420" stroke-width="3" stroke-linecap="round"/><path d="M124 83.09 q4 -4 8 -3 M160 83.09 q4 -4 8 -3" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8" fill="none"/><ellipse cx="118" cy="109.09" rx="7" ry="4" fill="#ff8fb3" opacity=".45"/><ellipse cx="182" cy="109.09" rx="7" ry="4" fill="#ff8fb3" opacity=".45"/><path d="M128 111.09 Q124 99.09 140 99.09 Q150 95.09 160 99.09 Q176 99.09 172 111.09 Q168 125.09 150 127.09 Q132 125.09 128 111.09 Z" fill="#fff" stroke="#06101f" stroke-width="2.6"/><path d="M142 115.09 Q146 120.09 150 115.09 Q154 120.09 158 115.09" fill="none" stroke="#06101f" stroke-width="2.6" stroke-linecap="round"/><path d="M143 102.09 Q150 98.09 157 102.09 Q156 109.09 150 110.09 Q144 109.09 143 102.09 Z" fill="#1b1420"/><ellipse cx="148" cy="102.09" rx="2.4" ry="1.4" fill="#fff" opacity=".8"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 32 36"><path d="M16 1 30 6v11c0 9-6 15-14 18C8 32 2 26 2 17V6Z" fill="currentColor"/><path d="m9.5 17.5 4.8 4.8 8.6-9.4" fill="none" stroke="var(--tick,#ff9cc2)" stroke-width="3.6"/></symbol></svg>
 <header id="top"><a class="logo" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>AthenaShield</a>
   <nav aria-label="Sections"><a href="#checks">Checks</a><a href="#report">Report</a><a href="#services">Services</a><a href="#check">Free check</a></nav>
 </header>
@@ -239,7 +248,6 @@ header{animation:drop 1.2s var(--expo) both}
   <div class="herocta"><a class="btn cta" href="#check">Run a free check &rarr;</a></div>
   <div class="stage">
     <div class="side"><p>AthenaShield scans websites, files, automations and AI agents for weak spots.</p><a class="ul" href="https://calendly.com/warrren10-ocampo/new-meeting" target="_blank" rel="noopener">Book a 15-minute call</a></div>
-    <div class="arch"><svg viewBox="0 0 300 354" role="img" aria-label="Athena, a Shih Tzu in a graduation cap and round glasses"><use href="#ath" width="300" height="354"/></svg></div>
     <div class="side"><p>You get a score out of 100 and a plain fix for every problem.</p></div>
   </div>
 </div>
@@ -317,7 +325,7 @@ header{animation:drop 1.2s var(--expo) both}
 <div id="checks">
   <article class="panel cream">
     <div class="idx"><span>01</span><span>What we check</span></div>
-    <div class="body"><span class="chip2">Websites</span><h3>See what your site gives away</h3><ul><li>Secret keys in front-end code</li><li>Public .env, .git and source map files</li><li>Missing security headers</li><li>Open admin pages</li><li>Outdated libraries</li><li>Certificate and email records</li></ul>
+    <div class="body"><span class="chip2">Websites</span><h3>See what your site gives away</h3><ul><li>Secret keys in front-end code</li><li>Open Supabase or Firebase rules</li><li>API routes with no login</li><li>Public .env, .git and source map files</li><li>Missing security headers</li><li>Open admin pages</li><li>Outdated libraries</li><li>Certificate and email records</li></ul>
     <a class="pill go" href="#check" data-open="site">Try it free <span aria-hidden="true">&rarr;</span></a></div>
   </article>
   <article class="panel pink">
@@ -371,11 +379,10 @@ header{animation:drop 1.2s var(--expo) both}
   </div>
 </div></section>
 
-<section class="call"><div class="wrap two">
+<section class="call"><div class="wrap solo">
   <div class="txt"><h2>Bring your scan to a 15-minute call</h2>
     <p>You&rsquo;ll talk to Warren Ocampo, who founded AthenaShield and has built AI systems for businesses since 2022. He&rsquo;ll go through your top three risks and what to fix first.</p>
     <a class="btn" href="https://calendly.com/warrren10-ocampo/new-meeting" target="_blank" rel="noopener">Book a 15-minute call</a></div>
-  <svg viewBox="0 0 300 354" role="img" aria-label="Athena, a Shih Tzu in a graduation cap and round glasses"><use href="#ath" width="300" height="354"/></svg>
 </div></section>
 
 <section><div class="wrap two faq">
@@ -560,13 +567,12 @@ if (!calm && "IntersectionObserver" in window) {
   });
 
   // Scroll-linked motion: the same values drive every frame, so it follows the wheel exactly.
-  const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1"), arch = hero.querySelector(".arch"), check = document.getElementById("check");
+  const hero = document.querySelector(".hero"), h1 = hero.querySelector("h1"), check = document.getElementById("check");
   const panels = [...document.querySelectorAll(".panel")];
   const clamp = n => Math.max(0, Math.min(1, n));
   function frame() {
     const vh = innerHeight, y = scrollY, out = clamp(y / vh);
     h1.style.transform = `translate3d(0,${y * .28}px,0)`; h1.style.opacity = 1 - out * .9;
-    arch.style.transform = `translate3d(0,${y * .12}px,0)`;
     const near = clamp((check.getBoundingClientRect().top) / vh);
     check.style.setProperty("--inset", near * 48 + "px"); check.style.setProperty("--round", near * 40 + "px");
     if (innerWidth > 760) panels.forEach(panel => {

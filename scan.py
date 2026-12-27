@@ -10,6 +10,8 @@ import json, re, secrets, socket, ssl, sys, time, urllib.error, urllib.request
 from datetime import datetime, timezone
 from urllib.parse import quote, urljoin, urlparse
 
+import backend
+
 SECRET_FILE = ".scan_secret"
 PROOF_PATH = "/.well-known/exposure-scan.txt"
 WEIGHT = {"critical": 25, "high": 15, "medium": 7, "low": 3}
@@ -28,7 +30,7 @@ LIBS = [
 ]
 # Indicative mapping to NIST CSF 2.0 (and Essential Eight where it fits). Not a compliance claim.
 REFS = {
-    "W-01": "NIST CSF PR.AA-01", "W-04": "NIST CSF PR.DS-01", "W-05": "NIST CSF PR.PS-01", "W-06": "NIST CSF PR.AA-05; Essential Eight: restrict administrative privileges",
+    "W-01": "NIST CSF PR.AA-01", "W-02": "NIST CSF PR.AA-05", "W-03": "NIST CSF PR.AA-03", "W-04": "NIST CSF PR.DS-01", "W-05": "NIST CSF PR.PS-01", "W-06": "NIST CSF PR.AA-05; Essential Eight: restrict administrative privileges",
     "W-07": "NIST CSF PR.PS-01", "S-01": "NIST CSF PR.DS-01", "S-03": "NIST CSF PR.DS-01", "N-01": "NIST CSF PR.AA-03", "N-02": "NIST CSF PR.AA-01",
     "N-03": "NIST CSF DE.CM-01", "E-01": "NIST CSF PR.PS-01", "E-02": "NIST CSF PR.PS-01", "E-03": "NIST CSF PR.PS-01", "T-01": "NIST CSF PR.DS-02",
     "L-01": "NIST CSF ID.RA-01; Essential Eight: patch applications", "D-01": "NIST CSF ID.AM-01", "A-01": "NIST CSF PR.AA-01", "A-02": "NIST CSF PR.PS-01",
@@ -166,10 +168,12 @@ def scan(base):
             add("W-04", "high", f"{path} is publicly readable", f"GET {path} returned 200", "Remove it from the public folder")
 
     scripts = [urljoin(base + "/", s) for s in re.findall(r'<script[^>]+src=["\']([^"\']+)', home)][:20]
+    code_seen = [home]
     for js in scripts:
         src = ""
         if urlparse(js).netloc == p.netloc:
             _, _, src = get(js)
+            code_seen.append(src)
             for pat in SECRETS:
                 for m in re.findall(pat, src):
                     add("W-01", "critical", "Secret key in front-end code", f"{js} ...{m[-4:]}", "Move it to the server and rotate the key")
@@ -178,6 +182,8 @@ def scan(base):
                 add("W-04", "high", "Source map is public", js + ".map", "Do not publish source maps")
         for sev, what, evidence, fix in lib_issues(js + " " + src[:300]):
             add("L-01", sev, what, evidence, fix)
+
+    backend.check("\n".join(code_seen), base, get, add)
 
     base_code, _, _ = get(base + "/zz-" + secrets.token_hex(4))
     if base_code != 200:  # a site that answers 200 to everything cannot be probed reliably
@@ -294,6 +300,34 @@ def selftest():
     assert all(x["ref"] for x in f), "missing standard reference"
     assert not any(flawed in json.dumps(x) for x in f), "secret leaked in full"
     assert score(f) < 100
+
+    # W-02 / W-03, with every request faked
+    anon = "eyJhbGciOiJIUzI1NiJ9." + "eyJyb2xlIjoiYW5vbiIsInJlZiI6ImFiYyJ9" + ".c2lnbmF0dXJlLXZhbHVl"
+    app = (f'createClient("https://abcdefgh1234.supabase.co","{anon}");db.from("profiles");fetch("/api/users");fetch("/api/delete-all");'
+           'x={databaseURL:"https://demo-app.firebaseio.com"}')
+    def fake(opted, seen):
+        def f(url, headers=None):
+            seen.append(url)
+            if url.endswith(backend.OPT_IN_PATH):
+                return (200, {}, backend.OPT_IN_TEXT) if opted else (404, {}, "")
+            if "/rest/v1/profiles" in url:
+                return 206, {"Content-Range": "*/42"}, "[]"
+            if url.endswith("/api/users"):
+                return 200, {"Content-Type": "application/json"}, '[{"email":"a@example.com","id":1}]'
+            if url.endswith("shallow=true"):
+                return 200, {}, '{"users":true}'
+            return 404, {}, ""
+        return f
+    for opted in (True, False):
+        seen, got = [], []
+        backend.check(app, "https://x.example", fake(opted, seen), lambda i, sev, what, e, fix: got.append((i, sev, e)))
+        assert not any("delete" in u for u in seen), "called a state-changing route"
+        if opted:
+            assert [g[:2] for g in got] == [("W-02", "critical"), ("W-02", "critical"), ("W-03", "critical")], got
+            assert "a@example.com" not in str(got)
+        else:
+            assert seen == ["https://x.example" + backend.OPT_IN_PATH], "probed a site that did not opt in"
+            assert {g[1] for g in got} == {"low"} and len(got) == 3, got
 
     # email checks, with DNS lookups faked
     real = globals()["txt"]

@@ -3,6 +3,7 @@ Website scan, file virus check, HTML/CSS check, and n8n/Make/AI agent review. Py
 
 ```
 python ../serve.py                     # run locally at http://localhost:8000
+# Database and API tests (W-02, W-03) need a file at /.well-known/athena-shield.txt containing: athena-shield: allow
 python scan.py https://yoursite.com    # site scan
 python scan.py workflow.json           # n8n export or Make blueprint, offline
 python scan.py prompt.md               # AI agent system prompt, offline
